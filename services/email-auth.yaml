@@ -260,7 +260,7 @@ components:
           type: string
           maxLength: 512
           writeOnly: true
-          description: 15 to 128 Unicode code points; whitespace is significant; no truncation
+          description: 5 to 128 Unicode code points; whitespace is significant; no truncation
     EmailPasswordChange:
       type: object
       additionalProperties: false
