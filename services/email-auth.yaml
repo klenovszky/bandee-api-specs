@@ -43,7 +43,12 @@ paths:
     post:
       tags: [EmailAuth]
       operationId: completeEmailRegistration
-      summary: Consume a registration token and create one verified account without signing in
+      summary: Consume a registration token, create one verified account and sign in
+      description: >-
+        After successful password selection, creates an authenticated session with a new
+        session identifier and CSRF token, as on login. Rejects authenticated sessions.
+        Retrieve the resulting account through the session endpoint. Opening the link
+        alone never signs in. Password recovery remains separate and never signs in.
       security: []
       parameters:
         - $ref: '#/components/parameters/Csrf'
