@@ -3,7 +3,7 @@ info:
   title: Bandee registered account deletion
   version: 1.0.0
   description: >-
-    Delete only the current Google-linked Bandee account, never the Google account.
+    Delete only the current registered Bandee account, never an external provider account.
     Owner deletion is forbidden until ownership is transferred. Google permission
     revocation is a separate manual action in this version. Re-registration creates
     an empty content account without resetting the same identity's monthly budget,
@@ -90,8 +90,10 @@ paths:
           required: true
           schema: {type: string}
       description: >-
-        Requires a nonexpired, single-use, same-account Google-verified intent bound to
-        the current app session and receipt. Google callbacks never enroll or link users.
+        Requires a nonexpired, single-use, same-account intent bound to the current app
+        session and receipt. Google sessions use fresh Google identification; email
+        sessions use current-password proof through email-auth.yaml. Google callbacks
+        never enroll or link users.
         Acceptance is durable and idempotent by clientOperationId within this operation;
         changed payload conflicts. Stop all CHAT/VOICE_REVIEW/FIRST_TITLE work through
         the established financial lifecycle, without refunds or automatic AI retries.
@@ -184,5 +186,7 @@ components:
           type: string
           enum: [NONE, AWAITING_GOOGLE, READY, DELETION_PENDING, CONTENT_PURGING, ACCOUNTING_ONLY, PURGED, EXPIRED]
         expiresAt: {type: string, format: date-time}
-        manualGoogleRevocation: {type: boolean, enum: [true]}
+        manualGoogleRevocation:
+          type: boolean
+          description: True for Google-linked deletion receipts; false for email-only deletion receipts.
       required: [phase, manualGoogleRevocation]
