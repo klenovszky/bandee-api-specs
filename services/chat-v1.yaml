@@ -1477,6 +1477,10 @@ components:
             - LINK_UNAVAILABLE
             - FORBIDDEN
             - NOT_FOUND
+            - EMAIL_AUTH_UNAVAILABLE
+            - EMAIL_TOKEN_INVALID
+            - EMAIL_AUTH_FAILED
+            - EMAIL_PASSWORD_REJECTED
             - INVALID_INPUT
             - IDEMPOTENCY_CONFLICT
             - USER_BUSY

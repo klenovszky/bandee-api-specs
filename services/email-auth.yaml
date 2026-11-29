@@ -1,0 +1,276 @@
+openapi: 3.0.3
+info:
+  title: Bandee Email Authentication
+  version: 0.1.0
+  description: >-
+    Open email registration with ownership verification before password selection.
+    All operations require a session-bound CSRF token, including anonymous requests.
+    No response is cached. Link GET requests never consume tokens; only explicit POSTs do.
+    Registration and recovery responses do not reveal account existence, eligibility or delivery.
+    Google and email identities never merge by address. Login rejects authenticated sessions.
+    Password changes revoke sessions and never refund uncertain AI execution costs.
+paths:
+  /api/auth/email/registration:
+    post:
+      tags: [EmailAuth]
+      operationId: requestEmailRegistration
+      summary: Request or resend registration instructions without revealing account existence
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailAddressRequest'
+      responses:
+        '202':
+          description: Operation accepted or completed
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+  /api/auth/email/registration/complete:
+    post:
+      tags: [EmailAuth]
+      operationId: completeEmailRegistration
+      summary: Consume a registration token and create one verified account without signing in
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailTokenPassword'
+      responses:
+        '204':
+          description: Operation accepted or completed
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+  /api/auth/email/login:
+    post:
+      tags: [EmailAuth]
+      operationId: loginEmail
+      summary: Authenticate using email and password and rotate the session
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailLogin'
+      responses:
+        '200':
+          description: Operation accepted or completed
+          content:
+            application/json:
+              schema:
+                $ref: './guest-access.yaml#/components/schemas/AuthSession'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+  /api/auth/email/password-reset:
+    post:
+      tags: [EmailAuth]
+      operationId: requestEmailPasswordReset
+      summary: Request recovery without revealing account existence or login method
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailAddressRequest'
+      responses:
+        '202':
+          description: Operation accepted or completed
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+  /api/auth/email/password-reset/complete:
+    post:
+      tags: [EmailAuth]
+      operationId: completeEmailPasswordReset
+      summary: Reset the password and revoke all previous sessions
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailTokenPassword'
+      responses:
+        '204':
+          description: Operation accepted or completed
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+  /api/auth/email/password:
+    put:
+      tags: [EmailAuth]
+      operationId: changeEmailPassword
+      summary: Change the password using current credentials and revoke all sessions
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailPasswordChange'
+      responses:
+        '204':
+          description: Operation accepted or completed
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+  /api/auth/email/deletion-proof:
+    post:
+      tags: [EmailAuth]
+      operationId: prepareEmailDeletion
+      summary: Verify the current password and prepare an explicit account deletion confirmation
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailCurrentPassword'
+      responses:
+        '200':
+          description: Operation accepted or completed
+          content:
+            application/json:
+              schema:
+                $ref: './account-deletion.yaml#/components/schemas/AccountDeletionStatus'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
+components:
+  parameters:
+    Csrf:
+      in: header
+      name: X-CSRF-TOKEN
+      required: true
+      schema: { type: string }
+  responses:
+    Failure:
+      description: Safe failure; authentication errors never distinguish unknown, disabled or deleted accounts
+      content:
+        application/json:
+          schema:
+            $ref: './chat-v1.yaml#/components/schemas/Problem'
+  schemas:
+    EmailAddressRequest:
+      type: object
+      additionalProperties: false
+      required: [email, language]
+      properties:
+        email: { type: string, maxLength: 320 }
+        language: { type: string, enum: [hu, en] }
+    EmailLogin:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { type: string, maxLength: 320 }
+        password: { type: string, maxLength: 512, writeOnly: true }
+    EmailTokenPassword:
+      type: object
+      additionalProperties: false
+      required: [token, password]
+      properties:
+        token: { type: string, pattern: '^[A-Za-z0-9_-]{43}$', writeOnly: true }
+        password:
+          type: string
+          maxLength: 512
+          writeOnly: true
+          description: 15 to 128 Unicode code points; whitespace is significant; no truncation
+    EmailPasswordChange:
+      type: object
+      additionalProperties: false
+      required: [currentPassword, password]
+      properties:
+        currentPassword: { type: string, maxLength: 512, writeOnly: true }
+        password: { type: string, maxLength: 512, writeOnly: true }
+    EmailCurrentPassword:
+      type: object
+      additionalProperties: false
+      required: [currentPassword]
+      properties:
+        currentPassword: { type: string, maxLength: 512, writeOnly: true }

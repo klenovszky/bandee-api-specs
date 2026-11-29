@@ -184,6 +184,7 @@ components:
         enabled:
           type: boolean
           description: Legacy Google-login availability. Does not control guest availability.
+        emailLoginEnabled: { type: boolean, description: Email login availability independent of Google and guest access }
         authenticated: { type: boolean }
         guestAccess:
           $ref: '#/components/schemas/GuestAccess'
@@ -208,6 +209,7 @@ components:
           type: string
           format: email
           description: Present only for registered users. Never synthesized for guests.
+        passwordLogin: { type: boolean, description: Current session uses a locally verified email credential }
         displayName: { type: string }
         guest:
           $ref: '#/components/schemas/GuestSession'

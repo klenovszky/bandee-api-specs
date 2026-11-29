@@ -4,6 +4,20 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/auth/email/registration:
+    $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1registration
+  /api/auth/email/registration/complete:
+    $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1registration~1complete
+  /api/auth/email/login:
+    $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1login
+  /api/auth/email/password-reset:
+    $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1password-reset
+  /api/auth/email/password-reset/complete:
+    $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1password-reset~1complete
+  /api/auth/email/password:
+    $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1password
+  /api/auth/email/deletion-proof:
+    $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1deletion-proof
   /api/chat/traces/events:
     $ref: ./tracing.yaml#/paths/~1api~1chat~1traces~1events
   /api/account-deletion/options:
