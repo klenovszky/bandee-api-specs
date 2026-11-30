@@ -4,6 +4,32 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/shared/conversations:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations
+  /api/shared/conversations/{conversationId}:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}
+  /api/shared/conversations/{conversationId}/leave:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1leave
+  /api/shared/conversations/{conversationId}/read-state:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1read-state
+  /api/shared/conversations/{conversationId}/members:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1members
+  /api/shared/conversations/{conversationId}/members/{memberId}:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1members~1{memberId}
+  /api/shared/conversations/{conversationId}/invitations:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1invitations
+  /api/shared/invitations:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1invitations
+  /api/shared/invitations/{invitationId}/response:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1invitations~1{invitationId}~1response
+  /api/shared/conversations/{conversationId}/messages:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1messages
+  /api/shared/conversations/{conversationId}/messages/{messageId}:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1messages~1{messageId}
+  /api/shared/conversations/{conversationId}/generations/{generationId}/stop:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1generations~1{generationId}~1stop
+  /api/shared/events:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1events
   /api/people:
     $ref: ./people.yaml#/paths/~1api~1people
   /api/people/{userId}/picture:
@@ -158,6 +184,44 @@ components:
       in: cookie
       name: BANDEE_SESSION
   schemas:
+    SharedCommand:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedCommand
+    CreateSharedConversation:
+      $ref: ./shared-chat.yaml#/components/schemas/CreateSharedConversation
+    SharedMember:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedMember
+    SharedGeneration:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedGeneration
+    SharedConversation:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedConversation
+    SharedMessage:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedMessage
+    SharedInvitation:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedInvitation
+    SharedConversationPage:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedConversationPage
+    SharedMessagePage:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedMessagePage
+    SharedMemberPage:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedMemberPage
+    SharedInvitationPage:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedInvitationPage
+    SendSharedMessage:
+      $ref: ./shared-chat.yaml#/components/schemas/SendSharedMessage
+    SharedSendResult:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedSendResult
+    InviteSharedMember:
+      $ref: ./shared-chat.yaml#/components/schemas/InviteSharedMember
+    RespondSharedInvitation:
+      $ref: ./shared-chat.yaml#/components/schemas/RespondSharedInvitation
+    RenameSharedConversation:
+      $ref: ./shared-chat.yaml#/components/schemas/RenameSharedConversation
+    SetSharedMemberRole:
+      $ref: ./shared-chat.yaml#/components/schemas/SetSharedMemberRole
+    UpdateSharedReadState:
+      $ref: ./shared-chat.yaml#/components/schemas/UpdateSharedReadState
+    SharedEvent:
+      $ref: ./shared-chat.yaml#/components/schemas/SharedEvent
     TraceBatch:
       $ref: ../shared/tracing.yaml#/components/schemas/TraceBatch
     TraceEvent:

@@ -1,0 +1,1293 @@
+openapi: "3.0.3"
+info:
+  title: "Bandee Shared Chat"
+  version: "1.0.0"
+  description: "Membership epochs isolate history. All writes require session-bound CSRF. The sender is always the authenticated account. Bandee output is visible only to authorized original recipients. Read-only streams never dispatch or cancel paid work. Responses are no-store."
+paths:
+  /api/shared/conversations:
+    get:
+      tags:
+        - "SharedChat"
+      operationId: "listSharedConversations"
+      summary: "List current memberships without private financial data"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedConversationPage"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "cursor"
+          in: "query"
+          schema:
+            type: "string"
+            maxLength: 1024
+        -
+          name: "limit"
+          in: "query"
+          schema:
+            type: "integer"
+            minimum: 1
+            maximum: 100
+            default: 50
+    post:
+      tags:
+        - "SharedChat"
+      operationId: "createSharedConversation"
+      summary: "Create a shared conversation and addressed invitations"
+      security:
+        -
+          browserSession: []
+      responses:
+        "201":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedConversation"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CreateSharedConversation"
+  /api/shared/conversations/{conversationId}:
+    get:
+      tags:
+        - "SharedChat"
+      operationId: "getSharedConversation"
+      summary: "Read an active shared conversation"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedConversation"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+    patch:
+      tags:
+        - "SharedChat"
+      operationId: "renameSharedConversation"
+      summary: "Rename a shared conversation as an administrator"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedConversation"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/RenameSharedConversation"
+  /api/shared/conversations/{conversationId}/leave:
+    post:
+      tags:
+        - "SharedChat"
+      operationId: "leaveSharedConversation"
+      summary: "Leave the current membership epoch"
+      security:
+        -
+          browserSession: []
+      responses:
+        "204":
+          description: "Operation completed"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SharedCommand"
+  /api/shared/conversations/{conversationId}/read-state:
+    patch:
+      tags:
+        - "SharedChat"
+      operationId: "updateSharedReadState"
+      summary: "Update only your reading and notification preferences"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedConversation"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/UpdateSharedReadState"
+  /api/shared/conversations/{conversationId}/members:
+    get:
+      tags:
+        - "SharedChat"
+      operationId: "listSharedMembers"
+      summary: "Read minimal current member profiles"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedMemberPage"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+  /api/shared/conversations/{conversationId}/members/{memberId}:
+    patch:
+      tags:
+        - "SharedChat"
+      operationId: "setSharedMemberRole"
+      summary: "Change a current member role without removing the last administrator"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedMember"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "memberId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SetSharedMemberRole"
+    delete:
+      tags:
+        - "SharedChat"
+      operationId: "removeSharedMember"
+      summary: "Remove a member as an administrator"
+      security:
+        -
+          browserSession: []
+      responses:
+        "204":
+          description: "Operation completed"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "memberId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SharedCommand"
+  /api/shared/conversations/{conversationId}/invitations:
+    post:
+      tags:
+        - "SharedChat"
+      operationId: "inviteSharedMember"
+      summary: "Invite an active account without sharing history"
+      security:
+        -
+          browserSession: []
+      responses:
+        "201":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedInvitation"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/InviteSharedMember"
+  /api/shared/invitations:
+    get:
+      tags:
+        - "SharedChat"
+      operationId: "listSharedInvitations"
+      summary: "Read only your addressed invitations"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedInvitationPage"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+  /api/shared/invitations/{invitationId}/response:
+    post:
+      tags:
+        - "SharedChat"
+      operationId: "respondSharedInvitation"
+      summary: "Accept or decline your invitation"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedInvitation"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "invitationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/RespondSharedInvitation"
+  /api/shared/conversations/{conversationId}/messages:
+    get:
+      tags:
+        - "SharedChat"
+      operationId: "listSharedMessages"
+      summary: "Read messages visible to the current membership epoch"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedMessagePage"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "cursor"
+          in: "query"
+          schema:
+            type: "string"
+            maxLength: 1024
+        -
+          name: "limit"
+          in: "query"
+          schema:
+            type: "integer"
+            minimum: 1
+            maximum: 100
+            default: 50
+    post:
+      tags:
+        - "SharedChat"
+      operationId: "sendSharedMessage"
+      summary: "Send an idempotent human message and optionally ask Bandee"
+      security:
+        -
+          browserSession: []
+      responses:
+        "201":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedSendResult"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SendSharedMessage"
+  /api/shared/conversations/{conversationId}/messages/{messageId}:
+    delete:
+      tags:
+        - "SharedChat"
+      operationId: "deleteSharedMessage"
+      summary: "Remove your own message or moderate as an administrator"
+      security:
+        -
+          browserSession: []
+      responses:
+        "204":
+          description: "Operation completed"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "messageId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SharedCommand"
+  /api/shared/conversations/{conversationId}/generations/{generationId}/stop:
+    post:
+      tags:
+        - "SharedChat"
+      operationId: "stopSharedGeneration"
+      summary: "Stop Bandee without deleting the human question"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedGeneration"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "generationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SharedCommand"
+  /api/shared/events:
+    get:
+      tags:
+        - "SharedChat"
+      operationId: "readSharedEvents"
+      summary: "Subscribe without starting or cancelling paid work"
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "SSE events with current authorization; events never contain transcript or financial data. Reconnect is read-only."
+          content:
+            text/event-stream:
+              schema:
+                type: "string"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "query"
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "cursor"
+          in: "query"
+          schema:
+            type: "string"
+            maxLength: 1024
+components:
+  securitySchemes:
+    browserSession:
+      type: "apiKey"
+      in: "cookie"
+      name: "BANDEE_SESSION"
+  responses:
+    Failure:
+      description: "Safe structured failure"
+      content:
+        application/json:
+          schema:
+            "$ref": "./chat-v1.yaml#/components/schemas/Problem"
+  schemas:
+    SharedCommand:
+      type: "object"
+      additionalProperties: false
+      properties:
+        clientOperationId:
+          type: "string"
+          format: "uuid"
+      required:
+        - "clientOperationId"
+    CreateSharedConversation:
+      type: "object"
+      additionalProperties: false
+      properties:
+        clientOperationId:
+          type: "string"
+          format: "uuid"
+        title:
+          type: "string"
+          maxLength: 120
+        responseLanguage:
+          type: "string"
+          enum:
+            - "hu"
+            - "en"
+        inviteeIds:
+          type: "array"
+          maxItems: 99
+          uniqueItems: true
+          items:
+            type: "string"
+            format: "uuid"
+      required:
+        - "clientOperationId"
+        - "responseLanguage"
+    SharedMember:
+      type: "object"
+      additionalProperties: false
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        userId:
+          type: "string"
+          format: "uuid"
+        displayName:
+          type: "string"
+        picture:
+          type: "string"
+        role:
+          type: "string"
+          enum:
+            - "ADMIN"
+            - "MEMBER"
+        joinedAt:
+          type: "string"
+          format: "date-time"
+      required:
+        - "id"
+        - "displayName"
+        - "role"
+        - "joinedAt"
+    SharedGeneration:
+      type: "object"
+      additionalProperties: false
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        questionId:
+          type: "string"
+          format: "uuid"
+        answerId:
+          type: "string"
+          format: "uuid"
+        state:
+          type: "string"
+          enum:
+            - "PENDING"
+            - "PREPARING"
+            - "STREAMING"
+            - "COMPLETED"
+            - "FAILED"
+            - "CANCELLED"
+        canStop:
+          type: "boolean"
+        requestId:
+          type: "string"
+          format: "uuid"
+        failureCode:
+          type: "string"
+      required:
+        - "id"
+        - "state"
+        - "canStop"
+    SharedConversation:
+      type: "object"
+      additionalProperties: false
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        title:
+          type: "string"
+        responseLanguage:
+          type: "string"
+          enum:
+            - "hu"
+            - "en"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        updatedAt:
+          type: "string"
+          format: "date-time"
+        sequence:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        membershipId:
+          type: "string"
+          format: "uuid"
+        role:
+          type: "string"
+          enum:
+            - "ADMIN"
+            - "MEMBER"
+        memberCount:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        unreadCount:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        muted:
+          type: "boolean"
+        generation:
+          "$ref": "#/components/schemas/SharedGeneration"
+      required:
+        - "id"
+        - "title"
+        - "responseLanguage"
+        - "createdAt"
+        - "updatedAt"
+        - "sequence"
+        - "membershipId"
+        - "role"
+        - "memberCount"
+        - "unreadCount"
+        - "muted"
+    SharedMessage:
+      type: "object"
+      additionalProperties: false
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        sequence:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        role:
+          type: "string"
+          enum:
+            - "USER"
+            - "ASSISTANT"
+        author:
+          "$ref": "#/components/schemas/SharedMember"
+        content:
+          type: "string"
+        contentState:
+          type: "string"
+          enum:
+            - "COMPLETE"
+            - "PARTIAL"
+            - "EMPTY"
+            - "DELETED"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        finishedAt:
+          type: "string"
+          format: "date-time"
+        replyTo:
+          type: "string"
+          format: "uuid"
+        replyPreview:
+          type: "string"
+          maxLength: 280
+        generation:
+          "$ref": "#/components/schemas/SharedGeneration"
+        own:
+          type: "boolean"
+        canDelete:
+          type: "boolean"
+      required:
+        - "id"
+        - "sequence"
+        - "role"
+        - "content"
+        - "contentState"
+        - "createdAt"
+        - "own"
+        - "canDelete"
+    SharedInvitation:
+      type: "object"
+      additionalProperties: false
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        conversationId:
+          type: "string"
+          format: "uuid"
+        title:
+          type: "string"
+        inviterName:
+          type: "string"
+        state:
+          type: "string"
+          enum:
+            - "PENDING"
+            - "ACCEPTED"
+            - "DECLINED"
+            - "REVOKED"
+            - "EXPIRED"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        expiresAt:
+          type: "string"
+          format: "date-time"
+      required:
+        - "id"
+        - "conversationId"
+        - "title"
+        - "inviterName"
+        - "state"
+        - "createdAt"
+        - "expiresAt"
+    SharedConversationPage:
+      type: "object"
+      additionalProperties: false
+      properties:
+        items:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/SharedConversation"
+        nextCursor:
+          type: "string"
+        cursor:
+          type: "string"
+        sequence:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+      required:
+        - "items"
+    SharedMessagePage:
+      type: "object"
+      additionalProperties: false
+      properties:
+        items:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/SharedMessage"
+        nextCursor:
+          type: "string"
+        cursor:
+          type: "string"
+        sequence:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+      required:
+        - "items"
+    SharedMemberPage:
+      type: "object"
+      additionalProperties: false
+      properties:
+        items:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/SharedMember"
+        nextCursor:
+          type: "string"
+        cursor:
+          type: "string"
+        sequence:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+      required:
+        - "items"
+    SharedInvitationPage:
+      type: "object"
+      additionalProperties: false
+      properties:
+        items:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/SharedInvitation"
+        nextCursor:
+          type: "string"
+        cursor:
+          type: "string"
+        sequence:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+      required:
+        - "items"
+    SendSharedMessage:
+      type: "object"
+      additionalProperties: false
+      properties:
+        clientOperationId:
+          type: "string"
+          format: "uuid"
+        content:
+          type: "string"
+          minLength: 1
+          maxLength: 16000
+        askBandee:
+          type: "boolean"
+          default: false
+        replyTo:
+          type: "string"
+          format: "uuid"
+      required:
+        - "clientOperationId"
+        - "content"
+        - "askBandee"
+    SharedSendResult:
+      type: "object"
+      additionalProperties: false
+      properties:
+        message:
+          "$ref": "#/components/schemas/SharedMessage"
+        generation:
+          "$ref": "#/components/schemas/SharedGeneration"
+      required:
+        - "message"
+    InviteSharedMember:
+      type: "object"
+      additionalProperties: false
+      properties:
+        clientOperationId:
+          type: "string"
+          format: "uuid"
+        userId:
+          type: "string"
+          format: "uuid"
+      required:
+        - "clientOperationId"
+        - "userId"
+    RespondSharedInvitation:
+      type: "object"
+      additionalProperties: false
+      properties:
+        clientOperationId:
+          type: "string"
+          format: "uuid"
+        accept:
+          type: "boolean"
+      required:
+        - "clientOperationId"
+        - "accept"
+    RenameSharedConversation:
+      type: "object"
+      additionalProperties: false
+      properties:
+        clientOperationId:
+          type: "string"
+          format: "uuid"
+        title:
+          type: "string"
+          minLength: 1
+          maxLength: 120
+      required:
+        - "clientOperationId"
+        - "title"
+    SetSharedMemberRole:
+      type: "object"
+      additionalProperties: false
+      properties:
+        clientOperationId:
+          type: "string"
+          format: "uuid"
+        role:
+          type: "string"
+          enum:
+            - "ADMIN"
+            - "MEMBER"
+      required:
+        - "clientOperationId"
+        - "role"
+    UpdateSharedReadState:
+      type: "object"
+      additionalProperties: false
+      properties:
+        clientOperationId:
+          type: "string"
+          format: "uuid"
+        readSequence:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        muted:
+          type: "boolean"
+        archived:
+          type: "boolean"
+      required:
+        - "clientOperationId"
+    SharedEvent:
+      type: "object"
+      additionalProperties: false
+      properties:
+        type:
+          type: "string"
+          enum:
+            - "READY"
+            - "ROOM_CHANGED"
+            - "MESSAGE_CHANGED"
+            - "GENERATION_CHANGED"
+            - "ACCESS_REVOKED"
+            - "RESYNC"
+        conversationId:
+          type: "string"
+          format: "uuid"
+        sequence:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        cursor:
+          type: "string"
+      required:
+        - "type"
