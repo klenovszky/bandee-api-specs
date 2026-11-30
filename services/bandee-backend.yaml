@@ -4,6 +4,10 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/profile/name:
+    $ref: ./profile.yaml#/paths/~1api~1profile~1name
+  /api/profile/picture:
+    $ref: ./profile.yaml#/paths/~1api~1profile~1picture
   /api/auth/email/registration:
     $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1registration
   /api/auth/email/registration/complete:

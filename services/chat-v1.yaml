@@ -1480,6 +1480,8 @@ components:
             - EMAIL_AUTH_UNAVAILABLE
             - EMAIL_TOKEN_INVALID
             - EMAIL_AUTH_FAILED
+            - PROFILE_NAME_TAKEN
+            - PROFILE_PICTURE_REJECTED
             - EMAIL_ALREADY_REGISTERED
             - EMAIL_PASSWORD_REJECTED
             - INVALID_INPUT

@@ -216,7 +216,7 @@ components:
         picture:
           type: string
           format: uri
-          description: Optional HTTPS profile picture URL from the current verified Google session. Not stored in the database.
+          description: Optional profile picture URL. Custom pictures and presets override the Google session picture. Uploaded pictures use a private same-origin authenticated endpoint; other accounts cannot read them.
     GuestAccess:
       type: object
       additionalProperties: false
