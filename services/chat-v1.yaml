@@ -1575,6 +1575,10 @@ components:
         requestId:
           type: string
           format: uuid
+        finishedAt:
+          type: string
+          format: date-time
+          description: Authoritative response completion time for assistant messages, when known.
       required:
         - id
         - sequence
