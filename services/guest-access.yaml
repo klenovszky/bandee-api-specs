@@ -159,6 +159,9 @@ components:
           description: Present only for registered users. Never synthesized for guests.
         passwordLogin: { type: boolean, description: Current session uses a locally verified email credential }
         displayName: { type: string }
+        originalDisplayName:
+          type: string
+          description: Account base name before custom profile overrides. Google login name, initial email registration name, or guest default. Used to preview restoring the original name; never grants account access.
         guest:
           $ref: '#/components/schemas/GuestSession'
         picture:

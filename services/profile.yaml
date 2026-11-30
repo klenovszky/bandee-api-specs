@@ -5,6 +5,21 @@ info:
   description: Private profile customization for authenticated active registered and guest accounts.
 paths:
   /api/profile/name:
+    delete:
+      tags: [Profile]
+      operationId: resetProfileName
+      summary: Restore the current account original name
+      description: >-
+        Removes only the custom name override and its reserved name key. Restores the
+        account base name (Google login name, initial email registration name, or guest
+        default). Original names may be shared by multiple accounts, as at registration.
+        Does not change the picture, credentials, budgets or guest lifetime.
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204': { description: Original name restored }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
     put:
       tags: [Profile]
       operationId: updateProfileName
