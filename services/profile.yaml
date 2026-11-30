@@ -38,7 +38,10 @@ paths:
         4096 by 4096 and 16 million pixels. The server decodes, resizes to fit 512 by 512,
         strips metadata and stores a PNG of at most 1 MiB. Other image formats and external URLs are rejected.
         Saves are limited to 10 per account per hour; shared picture storage is bounded.
-        BANDEE, PERSON and INITIALS select built-in presets and discard a previous upload.
+        BANDEE and PERSON select built-in presets and discard a previous upload.
+        INITIALS removes a previous custom picture: Google-authenticated registered accounts
+        fall back to the current Google session picture, or initials when that picture is absent.
+        Other accounts fall back to initials. The Google picture URL is never copied into uploaded storage.
         Only the current account is changed. Guest profiles follow the existing guest session lifetime;
         editing or reading a profile never renews it. Retirement and guest cleanup erase custom names and pictures.
         No guest identity is upgraded or linked to Google.
