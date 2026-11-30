@@ -36,7 +36,8 @@ paths:
       description: >-
         UPLOAD accepts at most 2 MiB of base64-decoded PNG/JPEG, dimensions at most
         4096 by 4096 and 16 million pixels. The server decodes, resizes to fit 512 by 512,
-        strips metadata and stores a PNG. Other image formats and external URLs are rejected.
+        strips metadata and stores a PNG of at most 1 MiB. Other image formats and external URLs are rejected.
+        Saves are limited to 10 per account per hour; shared picture storage is bounded.
         BANDEE, PERSON and INITIALS select built-in presets and discard a previous upload.
         Only the current account is changed. The same profile is used across devices.
       parameters:
@@ -52,6 +53,7 @@ paths:
         '400': { $ref: '#/components/responses/Failure' }
         '401': { $ref: '#/components/responses/Failure' }
         '403': { $ref: '#/components/responses/Failure' }
+        '429': { $ref: '#/components/responses/Failure' }
     get:
       tags: [Profile]
       operationId: getProfilePicture
