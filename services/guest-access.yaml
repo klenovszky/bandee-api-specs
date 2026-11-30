@@ -10,6 +10,12 @@ info:
     Expiry is enforced server-side on every protected request and before dispatch;
     polling, CSRF reads and stream heartbeats never extend guest activity.
     Guest access and paid generation are independently disabled by default.
+    A separate opaque HttpOnly BANDEE_GUEST_ACCOUNT cookie remembers one account
+    in the same browser after logout or session loss. Only its SHA-256 hash is
+    stored server-side. It has the account's current inactivity deadline and is
+    renewed without extending account activity. It is not an ordinary API session.
+    Clearing cookies loses re-entry; expired or explicitly retired accounts cannot
+    be revived. No recovery code or cross-device sign-in is offered.
 paths:
   /api/auth/guest:
     post:
@@ -19,7 +25,12 @@ paths:
       description: >-
         Requires no Google account. No request body or client-supplied user ID.
         An existing active guest session returns the same guest without extending
-        its activity or resetting its allowance. Concurrent creation for the same
+        its activity or resetting its allowance. Without an active session, a valid
+        remembered browser cookie restores the same active account, including its
+        profile, chats and remaining lifetime allowance. Session reads never use
+        this cookie to authenticate. Missing, invalid or expired remembered cookies
+        cannot restore an account; explicit entry creates a new account under the
+        existing creation limits. Concurrent creation for the same
         pre-auth session is serialized. A registered session is rejected with 409
         SESSION_CONFLICT and is never silently replaced. A successful new session
         rotates its identifier. Expired access is not revived: the caller must

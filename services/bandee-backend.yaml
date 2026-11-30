@@ -70,12 +70,15 @@ paths:
       tags:
         - Auth
       operationId: logout
-      summary: Invalidate the browser session and retire guest access
+      summary: Invalidate the current browser session
       description: >-
-        For registered users only the current session is invalidated. For guests this also expires the guest
-        and revokes all its sessions; active work is cancelled through the normal execution lifecycle and
-        content deletion is queued. Cancellation never proves zero provider cost. No guest recovery is
-        available after logout. The frontend must explain this before submission.
+        Invalidates the current session for registered users and guests. Active work is cancelled
+        through the normal execution lifecycle; cancellation never proves zero provider cost.
+        A guest account, its profile, chats and lifetime allowance remain unchanged. An active guest
+        receives or retains a separate HttpOnly BANDEE_GUEST_ACCOUNT cookie for explicit re-entry
+        through POST /api/auth/guest in the same browser. This cookie does not authenticate ordinary
+        API calls or automatically sign in on session reads. Logout never queues guest deletion.
+        Account inactivity expiry and explicit DELETE /api/auth/guest still revoke access.
       parameters:
         - in: header
           name: X-CSRF-TOKEN
