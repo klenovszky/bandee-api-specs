@@ -161,7 +161,7 @@ components:
     GuestAccess:
       type: object
       additionalProperties: false
-      required: [enabled, aiEnabled, emptyIdleSeconds, chatIdleSeconds, absoluteLifetimeSeconds, maxConversations, maxMessages, maxInputCharacters]
+      required: [enabled, aiEnabled, emptyIdleSeconds, chatIdleSeconds, maxConversations, maxMessages, maxInputCharacters]
       description: >-
         Public availability and safe policy values. Omission on older backends
         means guest access is unavailable. enabled controls new guest creation;
@@ -172,21 +172,19 @@ components:
         aiEnabled: { type: boolean }
         emptyIdleSeconds: { type: integer, format: int64, minimum: 1 }
         chatIdleSeconds: { type: integer, format: int64, minimum: 1 }
-        absoluteLifetimeSeconds: { type: integer, format: int64, minimum: 1 }
         maxConversations: { type: integer, minimum: 1 }
         maxMessages: { type: integer, minimum: 1 }
         maxInputCharacters: { type: integer, minimum: 1 }
     GuestSession:
       type: object
       additionalProperties: false
-      required: [createdAt, expiresAt, absoluteExpiresAt, hasStartedChat]
+      required: [createdAt, expiresAt, hasStartedChat]
       description: >-
         Present only for an authenticated active guest. expiresAt is the effective
         access deadline, not a promise of physical deletion at that instant. Only
-        accepted meaningful activity can extend it, never beyond absoluteExpiresAt.
+        accepted meaningful activity can extend it. There is no absolute lifetime limit.
         The server's deadline wins over cookie lifetime and the browser clock.
       properties:
         createdAt: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
-        absoluteExpiresAt: { type: string, format: date-time }
         hasStartedChat: { type: boolean }
