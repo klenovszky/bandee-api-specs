@@ -154,6 +154,10 @@ components:
           type: string
           format: uri
           description: Optional profile picture URL. Custom pictures and presets override the Google session picture. Uploaded pictures use a private same-origin authenticated endpoint; other accounts cannot read them.
+        providerPicture:
+          type: string
+          format: uri
+          description: Optional validated original Google session picture, independent of custom overrides. Used to preview removal of a custom picture. Absent for email and guest sessions and when Google provides no valid picture. This URL grants no account access.
     GuestAccess:
       type: object
       additionalProperties: false
