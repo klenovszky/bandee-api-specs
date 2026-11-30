@@ -8,6 +8,7 @@ paths:
     get:
       tags: [People]
       operationId: listPeople
+      security: [{ browserSession: [] }]
       summary: Find active people by display name
       description: >-
         Excludes deleted, disabled, blocked and expired accounts. Search is a literal
@@ -40,6 +41,7 @@ paths:
     get:
       tags: [People]
       operationId: getPersonPicture
+      security: [{ browserSession: [] }]
       summary: Read a visible person's sanitized uploaded PNG
       description: Checks caller and target visibility on every read. No provider URL proxying. Missing, inactive and unavailable pictures all return 404. No caching.
       parameters:
@@ -58,6 +60,11 @@ paths:
         '404': { $ref: '#/components/responses/Failure' }
         '500': { $ref: '#/components/responses/Failure' }
 components:
+  securitySchemes:
+    browserSession:
+      type: apiKey
+      in: cookie
+      name: BANDEE_SESSION
   responses:
     Failure:
       description: Safe structured error
