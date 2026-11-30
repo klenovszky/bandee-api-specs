@@ -75,67 +75,6 @@ paths:
           $ref: '#/components/responses/GuestProblem'
         '503':
           $ref: '#/components/responses/GuestProblem'
-  /api/auth/guest/link:
-    post:
-      tags: [Auth]
-      operationId: prepareGuestGoogleLink
-      summary: Prepare explicit, session-bound Google linking
-      description: >-
-        Requires an active guest, enabled Google login and no active or uncertain
-        execution/accounting. Stores a single-use linking intent in the current
-        server-side session for at most five minutes, capped by guest expiry.
-        The caller navigates to the returned same-origin path; this response never
-        contains a session secret, Google token or client-provided return URL.
-        Ordinary Google login uses a separate authorization entry and cannot consume
-        this intent. Preparation never creates a Google identity, grants a monthly
-        budget or extends guest activity. A new preparation replaces the old intent
-        and clears its previous result. A failed callback preserves valid guest access.
-      security:
-        - browserSession: []
-      parameters:
-        - $ref: '#/components/parameters/CsrfHeader'
-      responses:
-        '200':
-          description: Linking intent prepared
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GuestLinkStart'
-        '401':
-          $ref: '#/components/responses/GuestProblem'
-        '403':
-          $ref: '#/components/responses/GuestProblem'
-        '409':
-          $ref: '#/components/responses/GuestProblem'
-        '503':
-          $ref: '#/components/responses/GuestProblem'
-  /api/oauth2/authorization/google-link:
-    get:
-      tags: [Auth]
-      operationId: startGuestGoogleLink
-      summary: Consume a prepared linking intent and redirect to Google
-      description: >-
-        Browser navigation only. Requires the same active guest session and a live,
-        single-use intent created by prepareGuestGoogleLink. A direct GET without
-        intent is rejected and cannot initiate linking. The intent is consumed and
-        bound to the OAuth request state, nonce, guest UUID, session and expiry.
-        Callback handling uses the existing Google authorization-code callback.
-        No arbitrary redirect or return-origin parameter is accepted. Linking and
-        expiry race atomically; a disabled, expired or retired guest cannot upgrade.
-        Duplicate callbacks cannot attach an identity or grant a budget twice.
-      security:
-        - browserSession: []
-      responses:
-        '302':
-          description: Redirect to Google with server-generated state and nonce
-        '401':
-          $ref: '#/components/responses/GuestProblem'
-        '403':
-          $ref: '#/components/responses/GuestProblem'
-        '409':
-          $ref: '#/components/responses/GuestProblem'
-        '503':
-          $ref: '#/components/responses/GuestProblem'
 components:
   securitySchemes:
     browserSession:
@@ -188,8 +127,6 @@ components:
         authenticated: { type: boolean }
         guestAccess:
           $ref: '#/components/schemas/GuestAccess'
-        guestLinkResult:
-          $ref: '#/components/schemas/GuestLinkResult'
         user:
           $ref: '#/components/schemas/CurrentUser'
     CurrentUser:
@@ -198,7 +135,7 @@ components:
       description: >-
         Registered users have a verified email and no guest lifecycle object.
         Guests have kind GUEST, a guest lifecycle object, no email and no Google
-        picture. UUID is an ownership identifier, never a bearer credential.
+        picture from Google. Guests may have a custom profile name and picture. UUID is an ownership identifier, never a bearer credential.
         Guest enablement requires compatible frontend and backend releases.
       properties:
         id: { type: string, format: uuid }
@@ -238,37 +175,14 @@ components:
     GuestSession:
       type: object
       additionalProperties: false
-      required: [createdAt, expiresAt, absoluteExpiresAt, hasStartedChat, canLinkGoogle]
+      required: [createdAt, expiresAt, absoluteExpiresAt, hasStartedChat]
       description: >-
         Present only for an authenticated active guest. expiresAt is the effective
         access deadline, not a promise of physical deletion at that instant. Only
         accepted meaningful activity can extend it, never beyond absoluteExpiresAt.
         The server's deadline wins over cookie lifetime and the browser clock.
-        canLinkGoogle is a snapshot; preparation and callback recheck all conditions.
       properties:
         createdAt: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
         absoluteExpiresAt: { type: string, format: date-time }
         hasStartedChat: { type: boolean }
-        canLinkGoogle: { type: boolean }
-    GuestLinkStart:
-      type: object
-      additionalProperties: false
-      required: [redirectPath, expiresAt]
-      properties:
-        redirectPath:
-          type: string
-          enum: [/api/oauth2/authorization/google-link]
-          description: Navigate on the current origin; never a client-controlled URL.
-        expiresAt:
-          type: string
-          format: date-time
-    GuestLinkResult:
-      type: string
-      enum: [LINKED, IDENTITY_EXISTS, USER_BUSY, GUEST_EXPIRED, FAILED]
-      description: >-
-        Optional safe result of the latest linking attempt in this browser session.
-        It persists for session reads until a new attempt or logout; absence means
-        no result. IDENTITY_EXISTS never reveals another user's UUID or profile.
-        Reading this result does not renew guest activity. LINKED is available only
-        in the newly issued registered session; old guest sessions are invalidated.

@@ -1474,7 +1474,6 @@ components:
             - GUEST_EXPIRED
             - GUEST_DISABLED
             - SESSION_CONFLICT
-            - LINK_UNAVAILABLE
             - FORBIDDEN
             - NOT_FOUND
             - EMAIL_AUTH_UNAVAILABLE

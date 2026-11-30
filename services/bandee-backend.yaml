@@ -110,21 +110,14 @@ paths:
       summary: Google authorization-code callback handled by Spring Security
       description: >-
         Success redirects to the configured frontend origin. Failure redirects there with login=failed and no
-        provider details. Session cookies are HttpOnly and SameSite=Lax; HTTPS deployments require Secure. A
-        guest-link authorization request is distinguished by its server-side, session-bound state. For a new
-        Google identity, linking atomically upgrades the same active guest UUID and grants the registration
-        monthly budget once. Existing identities never merge. A failed link preserves the still-valid guest
-        session and records only a safe link result. Success revokes all old guest sessions and issues a fresh
-        registered session and CSRF token. Ordinary Google login never silently links a guest.
+        provider details. Session cookies are HttpOnly and SameSite=Lax; HTTPS deployments require Secure.
+        Google sign-in creates or resumes an independent registered account. Guest accounts cannot
+        be linked or upgraded to Google accounts; their content and profile remain separate.
       responses:
         '302':
           description: Redirect to the frontend
   /api/auth/guest:
     $ref: ./guest-access.yaml#/paths/~1api~1auth~1guest
-  /api/auth/guest/link:
-    $ref: ./guest-access.yaml#/paths/~1api~1auth~1guest~1link
-  /api/oauth2/authorization/google-link:
-    $ref: ./guest-access.yaml#/paths/~1api~1oauth2~1authorization~1google-link
   /api/chat/conversations:
     $ref: ./chat-v1.yaml#/paths/~1api~1chat~1conversations
   /api/chat/conversations/{conversationId}:
@@ -214,10 +207,6 @@ components:
       $ref: ./guest-access.yaml#/components/schemas/GuestAccess
     GuestSession:
       $ref: ./guest-access.yaml#/components/schemas/GuestSession
-    GuestLinkStart:
-      $ref: ./guest-access.yaml#/components/schemas/GuestLinkStart
-    GuestLinkResult:
-      $ref: ./guest-access.yaml#/components/schemas/GuestLinkResult
     CsrfToken:
       type: object
       required:

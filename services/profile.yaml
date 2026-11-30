@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Bandee Profile
   version: 0.1.0
-  description: Private profile customization for authenticated registered accounts only.
+  description: Private profile customization for authenticated active registered and guest accounts.
 paths:
   /api/profile/name:
     put:
@@ -11,7 +11,7 @@ paths:
       summary: Set the current account display name
       description: >-
         Trims outer whitespace. Names contain 2 to 80 Unicode code points and no control
-        characters. Case-insensitive duplicate names of other active registered accounts
+        characters. Case-insensitive duplicate names of other active accounts
         are rejected with PROFILE_NAME_TAKEN. Existing accounts are never renamed automatically.
         Updates neither identities, credentials nor budgets. Google login does not overwrite custom names.
       parameters:
@@ -39,7 +39,9 @@ paths:
         strips metadata and stores a PNG of at most 1 MiB. Other image formats and external URLs are rejected.
         Saves are limited to 10 per account per hour; shared picture storage is bounded.
         BANDEE, PERSON and INITIALS select built-in presets and discard a previous upload.
-        Only the current account is changed. The same profile is used across devices.
+        Only the current account is changed. Guest profiles follow the existing guest session lifetime;
+        editing or reading a profile never renews it. Retirement and guest cleanup erase custom names and pictures.
+        No guest identity is upgraded or linked to Google.
       parameters:
         - $ref: '#/components/parameters/Csrf'
       requestBody:
@@ -58,7 +60,7 @@ paths:
       tags: [Profile]
       operationId: getProfilePicture
       summary: Read the current account private uploaded picture
-      description: No user ID is accepted. Authentication and ownership are checked on every read. No caching.
+      description: No user ID is accepted. Authentication, guest expiry and ownership are checked on every read. No caching.
       responses:
         '200':
           description: Sanitized PNG
