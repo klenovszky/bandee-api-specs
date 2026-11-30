@@ -9,7 +9,7 @@ info:
     Registration reports existing email/password identities with HTTP 409 EMAIL_ALREADY_REGISTERED.
     Recovery responses do not reveal account existence, eligibility or delivery.
     Google and email identities never merge by address. Login rejects authenticated sessions.
-    Password changes revoke sessions and never refund uncertain AI execution costs.
+    Password changes revoke old sessions, renew the current session and never refund uncertain AI execution costs.
 paths:
   /api/auth/email/registration:
     post:
@@ -179,7 +179,12 @@ paths:
     put:
       tags: [EmailAuth]
       operationId: changeEmailPassword
-      summary: Change the password using current credentials and revoke all sessions
+      summary: Change the password and renew the current authenticated session
+      description: >-
+        Verifies the current password and revokes all previous sessions and credentials.
+        The requesting browser receives a fresh authenticated session identifier and CSRF
+        token, preserving its rememberMe cookie preference. Other sessions remain revoked.
+        Password recovery remains separate and never signs in automatically.
       security: []
       parameters:
         - $ref: '#/components/parameters/Csrf'
