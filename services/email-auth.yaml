@@ -83,6 +83,12 @@ paths:
       tags: [EmailAuth]
       operationId: loginEmail
       summary: Authenticate using email and password and rotate the session
+      description: >-
+        rememberMe controls the browser cookie lifetime for this email login.
+        True (also when omitted) preserves the existing persistent login behavior;
+        false issues a session cookie without Max-Age or Expires. Session refreshes
+        preserve this choice. Passwords are never stored in browser storage.
+        Google login and automatic sign-in after registration are unchanged.
       security: []
       parameters:
         - $ref: '#/components/parameters/Csrf'
@@ -258,6 +264,10 @@ components:
       additionalProperties: false
       required: [email, password]
       properties:
+        rememberMe:
+          type: boolean
+          default: true
+          description: Persist the browser login cookie; false uses a browser-session cookie
         email: { type: string, maxLength: 320 }
         password: { type: string, maxLength: 512, writeOnly: true }
     EmailTokenPassword:
