@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Bandee People
+  version: 0.1.0
+  description: Minimal directory of active registered and secret accounts, including the caller. Requires an active authenticated account. Responses are private and must not be cached.
+paths:
+  /api/people:
+    get:
+      tags: [People]
+      operationId: listPeople
+      summary: Find active people by display name
+      description: >-
+        Excludes deleted, disabled, blocked and expired accounts. Search is a literal
+        case-insensitive substring, not an SQL wildcard. Sort uses normalized display
+        name then UUID for ties. Never returns email, credentials, account kind or budget.
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string, maxLength: 80, default: '' }
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 }
+        - in: query
+          name: size
+          schema: { type: integer, enum: [10, 25, 50], default: 25 }
+        - in: query
+          name: sort
+          schema: { type: string, enum: [nameAsc, nameDesc], default: nameAsc }
+      responses:
+        '200':
+          description: A page of minimal profiles; total uses the same visibility and search rules
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PeoplePage' }
+        '400': { $ref: '#/components/responses/Failure' }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
+        '500': { $ref: '#/components/responses/Failure' }
+  /api/people/{userId}/picture:
+    get:
+      tags: [People]
+      operationId: getPersonPicture
+      summary: Read a visible person's sanitized uploaded PNG
+      description: Checks caller and target visibility on every read. No provider URL proxying. Missing, inactive and unavailable pictures all return 404. No caching.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Sanitized PNG
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
+        '404': { $ref: '#/components/responses/Failure' }
+        '500': { $ref: '#/components/responses/Failure' }
+components:
+  responses:
+    Failure:
+      description: Safe structured error
+      content:
+        application/json:
+          schema: { $ref: './chat-v1.yaml#/components/schemas/Problem' }
+  schemas:
+    PersonSummary:
+      type: object
+      additionalProperties: false
+      required: [id, displayName]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        picture:
+          type: string
+          description: Same-origin authenticated uploaded picture path or built-in static icon path; absent for initials. Never a provider URL.
+    PeoplePage:
+      type: object
+      additionalProperties: false
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/PersonSummary' }
+        total: { type: integer, format: int64, minimum: 0 }
