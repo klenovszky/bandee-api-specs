@@ -6,7 +6,8 @@ info:
     Open email registration with ownership verification before password selection.
     All operations require a session-bound CSRF token, including anonymous requests.
     No response is cached. Link GET requests never consume tokens; only explicit POSTs do.
-    Registration and recovery responses do not reveal account existence, eligibility or delivery.
+    Registration reports existing email/password identities with HTTP 409 EMAIL_ALREADY_REGISTERED.
+    Recovery responses do not reveal account existence, eligibility or delivery.
     Google and email identities never merge by address. Login rejects authenticated sessions.
     Password changes revoke sessions and never refund uncertain AI execution costs.
 paths:
@@ -14,7 +15,11 @@ paths:
     post:
       tags: [EmailAuth]
       operationId: requestEmailRegistration
-      summary: Request or resend registration instructions without revealing account existence
+      summary: Request registration instructions or report an existing email/password account
+      description: >-
+        HTTP 409 EMAIL_ALREADY_REGISTERED means the normalized address already has an
+        email/password identity. Google-only identities do not count as registered here.
+        Address ownership is still verified by the emailed link before password selection.
       security: []
       parameters:
         - $ref: '#/components/parameters/Csrf'

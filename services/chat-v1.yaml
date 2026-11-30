@@ -1480,6 +1480,7 @@ components:
             - EMAIL_AUTH_UNAVAILABLE
             - EMAIL_TOKEN_INVALID
             - EMAIL_AUTH_FAILED
+            - EMAIL_ALREADY_REGISTERED
             - EMAIL_PASSWORD_REJECTED
             - INVALID_INPUT
             - IDEMPOTENCY_CONFLICT
