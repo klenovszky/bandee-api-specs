@@ -193,6 +193,61 @@ paths:
           application/json:
             schema:
               "$ref": "#/components/schemas/RenameSharedConversation"
+    delete:
+      tags:
+        - "SharedChat"
+      operationId: "deleteOwnSharedConversation"
+      summary: "Delete a single chat from the current user's conversations"
+      description: >-
+        Ends only the caller's membership and access to this conversation. Shared
+        messages and the other participant's access remain. At most two active
+        human members are allowed; larger rooms return 409 FORBIDDEN. When the
+        departing caller is the sole administrator, the remaining member becomes
+        administrator atomically. A room with no human members is cleaned up by
+        the existing lifecycle. Rejoining requires a new invitation and history
+        boundary. Repeated clientOperationId commands are idempotent.
+      security:
+        -
+          browserSession: []
+      responses:
+        "204":
+          description: "Operation completed"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SharedCommand"
   /api/shared/conversations/{conversationId}/leave:
     post:
       tags:
