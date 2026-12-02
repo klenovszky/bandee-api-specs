@@ -807,6 +807,7 @@ paths:
         - "SharedChat"
       operationId: "stopSharedGeneration"
       summary: "Stop Bandee without deleting the human question"
+      description: "Only the user who initiated this AI request may stop it. A conversation admin has no additional stop permission."
       security:
         -
           browserSession: []
@@ -1008,6 +1009,7 @@ components:
             - "CANCELLED"
         canStop:
           type: "boolean"
+          description: "True only for the initiating user while the generation is active; admin role alone does not grant permission."
         requestId:
           type: "string"
           format: "uuid"
