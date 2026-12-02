@@ -197,15 +197,19 @@ paths:
       tags:
         - "SharedChat"
       operationId: "deleteOwnSharedConversation"
-      summary: "Delete a single chat from the current user's conversations"
+      summary: "Clear single-chat history only for the current user"
       description: >-
-        Ends only the caller's membership and access to this conversation. Shared
-        messages and the other participant's access remain. At most two active
-        human members are allowed; larger rooms return 409 FORBIDDEN. When the
-        departing caller is the sole administrator, the remaining member becomes
-        administrator atomically. A room with no human members is cleaned up by
-        the existing lifecycle. Rejoining requires a new invitation and history
-        boundary. Repeated clientOperationId commands are idempotent.
+        Advances only the caller's visible-history boundary. Membership, roles,
+        the conversation ID, invitations and the other participant's history
+        remain unchanged. Selecting the partner again resumes the same chat
+        without a new invitation. Subsequent messages are visible to both.
+        Earlier messages, pagination, reply previews, events and AI context
+        respect the caller's new boundary. Shared AI context uses only history
+        visible to every current recipient. Active generations are fenced;
+        independent usage accounting remains intact. At most two active human
+        members are allowed; larger rooms return 409 FORBIDDEN. Repeated
+        clientOperationId commands never clear messages sent after the first
+        successful execution.
       security:
         -
           browserSession: []
