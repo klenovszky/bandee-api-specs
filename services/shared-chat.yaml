@@ -62,7 +62,7 @@ paths:
       tags:
         - "SharedChat"
       operationId: "createSharedConversation"
-      summary: "Create a shared conversation and addressed invitations"
+      summary: "Open a direct conversation or create a group with addressed invitations"
       security:
         -
           browserSession: []
@@ -946,7 +946,7 @@ components:
         resumeExisting:
           type: "boolean"
           default: false
-          description: "With exactly one other invitee, resume the latest active room where you are a current member and the selected person is a current member or has an unexpired pending invitation. Includes hidden rooms; never restores a former membership or resends an invitation. Otherwise create a room and invitation. Existing history is not deleted."
+          description: "With exactly one other account, open a direct two-person chat without an invitation or acceptance. Both accounts must be active and have room quota when joining. Resume the latest active two-person room, including hidden rooms, before considering a legacy one-person room with a valid invitation between these accounts; otherwise create both memberships atomically. Opposite concurrent selections resolve to the same room. Never joins a group, restores a former membership, merges histories or exposes pre-join history. With false, create a shared room with addressed invitations as before."
         inviteeIds:
           type: "array"
           maxItems: 99
