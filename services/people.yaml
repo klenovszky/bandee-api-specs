@@ -82,6 +82,13 @@ components:
         picture:
           type: string
           description: Same-origin authenticated uploaded picture path or built-in static icon path; absent for initials. Never a provider URL.
+        lastMessage:
+          type: string
+          maxLength: 240
+          description: Plain single-line preview of the latest complete visible message in the caller's current two-person chat with this person. Absent without a visible message. Excludes groups, pre-join and cleared history, deleted messages and incomplete AI output. Never includes private Bandee chat content.
+        lastMessageUnread:
+          type: boolean
+          description: True only when the previewed message is incoming and newer than the caller's membership read position. Own messages are never unread. Reading is performed through the existing shared chat read-state operation; listing people never marks messages read.
     PeoplePage:
       type: object
       additionalProperties: false
