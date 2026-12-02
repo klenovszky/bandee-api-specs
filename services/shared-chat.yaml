@@ -1252,6 +1252,7 @@ components:
           maxLength: 16000
         askBandee:
           type: "boolean"
+          description: "Explicit AI request. A reply to a visible, complete ASSISTANT message always requests Bandee even when false, subject to the same AI permissions, budget and active-generation limits."
           default: false
         replyTo:
           type: "string"
