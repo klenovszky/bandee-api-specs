@@ -884,6 +884,10 @@ components:
           enum:
             - "hu"
             - "en"
+        resumeExisting:
+          type: "boolean"
+          default: false
+          description: "With exactly one other invitee, resume the latest active room where you are a current member and the selected person is a current member or has an unexpired pending invitation. Includes hidden rooms; never restores a former membership or resends an invitation. Otherwise create a room and invitation. Existing history is not deleted."
         inviteeIds:
           type: "array"
           maxItems: 99
