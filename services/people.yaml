@@ -13,7 +13,7 @@ paths:
       description: >-
         Excludes deleted, disabled, blocked and expired accounts. Search is a literal
         case-insensitive substring, not an SQL wildcard. Sort uses normalized display
-        name then UUID for ties. Never returns email, credentials, account kind or budget.
+        name then UUID for ties. Never returns email, credentials, account kind or budget. A Google picture URL is returned only after the account explicitly selected GOOGLE as its profile picture.
       parameters:
         - in: query
           name: search

@@ -168,6 +168,10 @@ components:
           type: string
           format: uri
           description: Optional profile picture URL. Custom pictures and presets override the Google session picture. Uploaded pictures use a private same-origin authenticated endpoint; other accounts cannot read them.
+        googlePicture:
+          type: boolean
+          default: false
+          description: Explicit opt-in to use the Google picture as the profile icon visible to other active users. False when absent. Saving another picture disables it and does not restore an earlier custom image.
         providerPicture:
           type: string
           format: uri

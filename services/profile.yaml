@@ -57,6 +57,12 @@ paths:
         INITIALS removes a previous custom picture: Google-authenticated registered accounts
         fall back to the current Google session picture, or initials when that picture is absent.
         Other accounts fall back to initials. The Google picture URL is never copied into uploaded storage.
+        GOOGLE replaces any custom picture with the validated Google picture from the current
+        authenticated Google session, and explicitly permits its URL to be shown to other active users
+        in the people directory and shared chat membership. No client-supplied URL is accepted.
+        GOOGLE is rejected for guest or email sessions and when the provider picture is unavailable.
+        Opt-in defaults to off for all accounts. Choosing any other picture turns it off and removes
+        the stored Google URL; no previous custom picture is restored.
         Only the current account is changed. Guest profiles follow the existing guest session lifetime;
         editing or reading a profile never renews it. Retirement and guest cleanup erase custom names and pictures.
         No guest identity is upgraded or linked to Google.
@@ -113,7 +119,7 @@ components:
       additionalProperties: false
       required: [choice]
       properties:
-        choice: { type: string, enum: [UPLOAD, BANDEE, PERSON, INITIALS] }
+        choice: { type: string, enum: [UPLOAD, BANDEE, PERSON, INITIALS, GOOGLE] }
         imageBase64:
           type: string
           maxLength: 2796204
