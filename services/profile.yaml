@@ -54,9 +54,9 @@ paths:
         strips metadata and stores a PNG of at most 1 MiB. Other image formats and external URLs are rejected.
         Saves are limited to 10 per account per hour; shared picture storage is bounded.
         BANDEE and PERSON select built-in presets and discard a previous upload.
-        INITIALS removes a previous custom picture: Google-authenticated registered accounts
-        fall back to the current Google session picture, or initials when that picture is absent.
-        Other accounts fall back to initials. The Google picture URL is never copied into uploaded storage.
+        INITIALS removes any previous picture and selects initials for every account, including Google accounts.
+        Registered accounts display initials by default until a picture is explicitly selected.
+        The Google picture URL is never copied into uploaded storage.
         GOOGLE replaces any custom picture with the validated Google picture from the current
         authenticated Google session, and explicitly permits its URL to be shown to other active users
         in the people directory and shared chat membership. No client-supplied URL is accepted.

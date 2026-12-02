@@ -167,7 +167,7 @@ components:
         picture:
           type: string
           format: uri
-          description: Optional profile picture URL. Custom pictures and presets override the Google session picture. Uploaded pictures use a private same-origin authenticated endpoint; other accounts cannot read them.
+          description: Optional profile picture URL. Registered accounts default to initials; a Google picture requires explicit GOOGLE selection. Uploaded pictures use a private same-origin authenticated endpoint; other accounts cannot read them.
         googlePicture:
           type: boolean
           default: false
@@ -175,7 +175,7 @@ components:
         providerPicture:
           type: string
           format: uri
-          description: Optional validated original Google session picture, independent of custom overrides. Used to preview removal of a custom picture. Absent for email and guest sessions and when Google provides no valid picture. This URL grants no account access.
+          description: Optional validated original Google session picture, independent of custom overrides. Used to explicitly select the original Google picture. Removing a picture selects initials. Absent for email and guest sessions and when Google provides no valid picture. This URL grants no account access.
     GuestAccess:
       type: object
       additionalProperties: false
