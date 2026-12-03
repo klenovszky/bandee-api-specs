@@ -256,6 +256,7 @@ paths:
         - "SharedChat"
       operationId: "leaveSharedConversation"
       summary: "Leave the current membership epoch"
+      description: "Release the caller's active conversation slot. When the last administrator leaves, automatically promote the oldest remaining eligible member in the same transaction. Preserve remaining members and their history; only a room without human members is cleaned up."
       security:
         -
           browserSession: []
@@ -1375,10 +1376,6 @@ components:
       type: "object"
       additionalProperties: false
       properties:
-        transferAdmin:
-          type: "boolean"
-          default: false
-          description: "With role ADMIN, atomically transfer the caller's own crown to another current member: promote the target and demote the caller. Only an administrator of a group may transfer; cannot target self."
         clientOperationId:
           type: "string"
           format: "uuid"
