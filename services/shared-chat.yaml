@@ -298,54 +298,6 @@ paths:
           application/json:
             schema:
               "$ref": "#/components/schemas/SharedCommand"
-  /api/shared/conversations/{conversationId}/close:
-    post:
-      tags:
-        - "SharedChat"
-      operationId: "closeSharedConversation"
-      summary: "Close a group as admin, retain readable history and release active quota"
-      security:
-        -
-          browserSession: []
-      responses:
-        "204":
-          description: "Operation completed"
-        "400":
-          "$ref": "#/components/responses/Failure"
-        "401":
-          "$ref": "#/components/responses/Failure"
-        "403":
-          "$ref": "#/components/responses/Failure"
-        "404":
-          "$ref": "#/components/responses/Failure"
-        "409":
-          "$ref": "#/components/responses/Failure"
-        "429":
-          "$ref": "#/components/responses/Failure"
-        "500":
-          "$ref": "#/components/responses/Failure"
-        "503":
-          "$ref": "#/components/responses/Failure"
-      parameters:
-        -
-          name: "conversationId"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-            format: "uuid"
-        -
-          name: "X-CSRF-TOKEN"
-          in: "header"
-          required: true
-          schema:
-            type: "string"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/SharedCommand"
   /api/shared/conversations/{conversationId}/read-state:
     patch:
       tags:
@@ -1029,7 +981,7 @@ components:
         connectImmediately:
           type: "boolean"
           default: false
-          description: "With at least two other accounts and resumeExisting false, resume the latest open group with exactly these current accounts and the same Bandee choice, or create all memberships atomically without invitations or acceptance. Resumption preserves roles and history; concurrent selections serialize. Closed rooms are never resumed. The creator is ADMIN; other accounts are MEMBER. All participant quotas and the room member limit apply. Newly connected participants discover the room through their account event feed."
+          description: "With at least two other accounts and resumeExisting false, resume the latest open group with exactly these current accounts and the same Bandee choice, or create all memberships atomically without invitations or acceptance. Resumption preserves roles and history; concurrent selections serialize. The creator is ADMIN; other accounts are MEMBER. All participant quotas and the room member limit apply. Newly connected participants discover the room through their account event feed."
         bandeeIncluded:
           type: "boolean"
           default: true
@@ -1113,10 +1065,6 @@ components:
       type: "object"
       additionalProperties: false
       properties:
-        closed:
-          type: "boolean"
-          default: false
-          description: "Closed groups retain authorized readable history but reject new messages and membership changes and do not consume active conversation quota."
         members:
           type: "array"
           description: "Current eligible members, for group list avatars and names."
@@ -1430,7 +1378,7 @@ components:
         transferAdmin:
           type: "boolean"
           default: false
-          description: "With role ADMIN, atomically transfer the caller's own crown to another current member: promote the target and demote the caller. Only an administrator of an open group may transfer; cannot target self."
+          description: "With role ADMIN, atomically transfer the caller's own crown to another current member: promote the target and demote the caller. Only an administrator of a group may transfer; cannot target self."
         clientOperationId:
           type: "string"
           format: "uuid"
