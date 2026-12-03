@@ -1152,6 +1152,12 @@ components:
         replyPreview:
           type: "string"
           maxLength: 280
+        replyRole:
+          type: "string"
+          enum: ["USER", "ASSISTANT"]
+          description: "Role of the visible quoted message, present together with replyPreview."
+        replyAuthor:
+          "$ref": "#/components/schemas/SharedMember"
         generation:
           "$ref": "#/components/schemas/SharedGeneration"
         own:
