@@ -661,6 +661,10 @@ paths:
       tags:
         - "SharedChat"
       operationId: "respondSharedInvitation"
+      description: >-
+        Accepting a legacy invitation also rejects CONVERSATION_EXISTS (409) when the resulting
+        multi room would duplicate another active room's complete human membership and Bandee
+        participation. Pending invitations on an existing room do not permit duplicate groups.
       summary: "Accept or decline your invitation"
       security:
         -
