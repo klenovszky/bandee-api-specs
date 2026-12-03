@@ -214,6 +214,8 @@ components:
       $ref: ./shared-chat.yaml#/components/schemas/SendSharedMessage
     SharedSendResult:
       $ref: ./shared-chat.yaml#/components/schemas/SharedSendResult
+    AddSharedMembers:
+      $ref: ./shared-chat.yaml#/components/schemas/AddSharedMembers
     InviteSharedMember:
       $ref: ./shared-chat.yaml#/components/schemas/InviteSharedMember
     RespondSharedInvitation:

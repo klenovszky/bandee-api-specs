@@ -391,6 +391,70 @@ paths:
           schema:
             type: "string"
             format: "uuid"
+    post:
+      tags:
+        - "SharedChat"
+      operationId: "addSharedMembers"
+      summary: "Immediately add selected accounts or Bandee to an existing conversation"
+      description: >-
+        An active administrator atomically adds the selected active accounts without
+        invitation acceptance, preserving the room and existing members' histories.
+        Every added account receives a new ADMIN membership epoch and read boundary
+        at the server-assigned join sequence; pre-join messages, quotes, previews,
+        events and late AI answers remain hidden. Later AI contexts use the common
+        visibility boundary. Existing members are a no-op, never a history reset.
+        All target account quotas and the room member limit are checked before any
+        membership is created. The command is idempotent by actor, room and payload.
+        addBandee may enable previously absent Bandee; it never removes Bandee and
+        its new AI context boundary excludes all pre-addition history. Empty userIds
+        requires addBandee true. Adding participants marks the room as an immediate
+        group; all current members are administrators. No paid AI request is started.
+      security:
+        -
+          browserSession: []
+      responses:
+        "200":
+          description: "Operation completed"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedConversation"
+        "400":
+          "$ref": "#/components/responses/Failure"
+        "401":
+          "$ref": "#/components/responses/Failure"
+        "403":
+          "$ref": "#/components/responses/Failure"
+        "404":
+          "$ref": "#/components/responses/Failure"
+        "409":
+          "$ref": "#/components/responses/Failure"
+        "429":
+          "$ref": "#/components/responses/Failure"
+        "500":
+          "$ref": "#/components/responses/Failure"
+        "503":
+          "$ref": "#/components/responses/Failure"
+      parameters:
+        -
+          name: "conversationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        -
+          name: "X-CSRF-TOKEN"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AddSharedMembers"
   /api/shared/conversations/{conversationId}/members/{memberId}:
     patch:
       tags:
@@ -1079,7 +1143,7 @@ components:
         bandeeIncluded:
           type: "boolean"
           default: true
-          description: "Room-wide participation choice fixed at creation; false forbids all AI requests for every member. Older omitted values mean true."
+          description: "Room-wide participation choice; false forbids all AI requests for every member. An administrator may later add absent Bandee with addSharedMembers, starting its AI context at the addition boundary. Bandee cannot be removed by that command. Older omitted values mean true."
         archived:
           type: "boolean"
         id:
@@ -1334,6 +1398,27 @@ components:
           "$ref": "#/components/schemas/SharedGeneration"
       required:
         - "message"
+    AddSharedMembers:
+      type: "object"
+      additionalProperties: false
+      properties:
+        clientOperationId:
+          type: "string"
+          format: "uuid"
+        userIds:
+          type: "array"
+          maxItems: 99
+          uniqueItems: true
+          items:
+            type: "string"
+            format: "uuid"
+        addBandee:
+          type: "boolean"
+          default: false
+          description: "Enable absent Bandee with a new history boundary; never remove existing Bandee."
+      required:
+        - "clientOperationId"
+        - "userIds"
     InviteSharedMember:
       type: "object"
       additionalProperties: false
