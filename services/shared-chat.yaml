@@ -980,6 +980,10 @@ components:
           enum:
             - "hu"
             - "en"
+        connectImmediately:
+          type: "boolean"
+          default: false
+          description: "With at least two other accounts and resumeExisting false, create a new group and all active memberships atomically without invitations or acceptance. The creator is ADMIN; other accounts are MEMBER. All participant quotas and the room member limit apply. Newly connected participants discover the room through their account event feed."
         bandeeIncluded:
           type: "boolean"
           default: true
@@ -1063,6 +1067,10 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        connectedImmediately:
+          type: "boolean"
+          default: false
+          description: "This group was created with immediate membership for all selected accounts. Active clients may automatically open a newly discovered room; initial history loading must not reopen older groups."
         bandeeIncluded:
           type: "boolean"
           default: true
