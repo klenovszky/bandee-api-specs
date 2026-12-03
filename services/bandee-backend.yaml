@@ -4,6 +4,8 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/chat/conversations/cleanup:
+    $ref: ./conversation-cleanup.yaml#/paths/~1api~1chat~1conversations~1cleanup
   /api/browser-data/clear:
     $ref: ./account-deletion.yaml#/paths/~1api~1browser-data~1clear
   /api/shared/conversations:
@@ -188,6 +190,10 @@ components:
       in: cookie
       name: BANDEE_SESSION
   schemas:
+    CleanupEmptyConversations:
+      $ref: ./conversation-cleanup.yaml#/components/schemas/CleanupEmptyConversations
+    EmptyConversationCleanupResult:
+      $ref: ./conversation-cleanup.yaml#/components/schemas/EmptyConversationCleanupResult
     SharedCommand:
       $ref: ./shared-chat.yaml#/components/schemas/SharedCommand
     CreateSharedConversation:

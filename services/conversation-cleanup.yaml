@@ -1,0 +1,90 @@
+openapi: 3.0.3
+info:
+  title: Bandee Empty Conversation Cleanup
+  version: 1.0.0
+paths:
+  /api/chat/conversations/cleanup:
+    post:
+      tags: [ConversationCleanup]
+      operationId: cleanupEmptyConversations
+      summary: Remove globally empty conversations after selecting a chat
+      description: >-
+        Requires an active authenticated account and CSRF. The selected conversation must be owned
+        or actively joined and is always retained. Only other owned private conversations and actively
+        joined shared rooms are candidates. A room is empty only when it has no message rows globally,
+        independent of membership visibility or cleared history. Any request or generation record
+        preserves its conversation, including in-flight or uncertain work. Protected IDs preserve
+        client-held drafts. No provider work is started, stopped, refunded or reconciled. Eligibility
+        is rechecked under the same policy/storage/room locks used by message writes. Shared deletion
+        removes the empty room for every participant. Repeating the operation is safe. Responses are
+        no-store. IDs never grant access. Foreign protected IDs are ignored and disclose no data.
+      security:
+        - browserSession: []
+      parameters:
+        - in: header
+          name: X-CSRF-TOKEN
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CleanupEmptyConversations'
+      responses:
+        '200':
+          description: Removed IDs belonging to the caller's candidate conversations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyConversationCleanupResult'
+        '400':
+          $ref: ./shared-chat.yaml#/components/responses/Failure
+        '401':
+          $ref: ./shared-chat.yaml#/components/responses/Failure
+        '403':
+          $ref: ./shared-chat.yaml#/components/responses/Failure
+        '404':
+          $ref: ./shared-chat.yaml#/components/responses/Failure
+        '500':
+          $ref: ./shared-chat.yaml#/components/responses/Failure
+components:
+  securitySchemes:
+    browserSession:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+  schemas:
+    CleanupEmptyConversations:
+      type: object
+      additionalProperties: false
+      required: [selectedConversationId, protectedConversationIds]
+      properties:
+        selectedConversationId:
+          type: string
+          format: uuid
+        protectedConversationIds:
+          type: array
+          uniqueItems: true
+          maxItems: 200
+          items:
+            type: string
+            format: uuid
+    EmptyConversationCleanupResult:
+      type: object
+      additionalProperties: false
+      required: [deletedPrivateIds, deletedSharedIds]
+      properties:
+        deletedPrivateIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+        deletedSharedIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
