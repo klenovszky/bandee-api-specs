@@ -197,19 +197,17 @@ paths:
       tags:
         - "SharedChat"
       operationId: "deleteOwnSharedConversation"
-      summary: "Clear single-chat history only for the current user"
+      summary: "Delete the caller's single-chat view and release its active quota slot"
       description: >-
-        Advances only the caller's visible-history boundary. Membership, roles,
-        the conversation ID, invitations and the other participant's history
-        remain unchanged. Selecting the partner again resumes the same chat
-        without a new invitation. Subsequent messages are visible to both.
-        Earlier messages, pagination, reply previews, events and AI context
-        respect the caller's new boundary. Shared AI context uses only history
-        visible to every current recipient. Active generations are fenced;
-        independent usage accounting remains intact. At most two active human
-        members are allowed; larger rooms return 409 FORBIDDEN. Repeated
-        clientOperationId commands never clear messages sent after the first
-        successful execution.
+        Clear the caller's visible history and make their membership dormant,
+        releasing an active conversation slot. Preserve roles, room ID and the
+        other participant's history. A new message or explicit partner selection
+        reactivates the dormant view only if account and conversation quota allow it;
+        the reactivated view begins at the new interaction and never restores old history.
+        If recipient quota is full, reject sending atomically without consuming the message.
+        Fence active generations while retaining independent usage accounting.
+        At most two active human members are allowed; multi groups return 409 FORBIDDEN.
+        Repeated clientOperationId commands never clear newer messages again.
       security:
         -
           browserSession: []
@@ -1429,6 +1427,10 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        transferAdmin:
+          type: "boolean"
+          default: false
+          description: "With role ADMIN, atomically transfer the caller's own crown to another current member: promote the target and demote the caller. Only an administrator of an open group may transfer; cannot target self."
         clientOperationId:
           type: "string"
           format: "uuid"
