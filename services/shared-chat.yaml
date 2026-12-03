@@ -397,6 +397,9 @@ paths:
       operationId: "addSharedMembers"
       summary: "Immediately add selected accounts or Bandee to an existing conversation"
       description: >-
+        Rejects with CONVERSATION_EXISTS (409) if the resulting multi room would duplicate another
+        active multi room with the same complete human membership and Bandee participation.
+        The check is atomic with membership insertion and preserves the original room on rejection.
         An active administrator atomically adds the selected active accounts without
         invitation acceptance, preserving the room and existing members' histories.
         Every added account receives a new ADMIN membership epoch and read boundary
@@ -1131,6 +1134,21 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        unavailableInviteeIds:
+          type: array
+          uniqueItems: true
+          description: >-
+            Current account IDs whose individual addition would produce an active multi room with the
+            same complete human membership and Bandee participation as another existing active multi
+            room. Computed across all rooms, independent of list pagination. The server rechecks this
+            atomically on addSharedMembers. Current members are disabled separately.
+          items:
+            type: string
+            format: uuid
+        bandeeAdditionBlocked:
+          type: boolean
+          default: false
+          description: Adding absent Bandee would duplicate an existing active multi room with identical human membership.
         members:
           type: "array"
           description: "Current eligible members, for group list avatars and names."

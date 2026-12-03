@@ -1485,6 +1485,7 @@ components:
             - EMAIL_PASSWORD_REJECTED
             - INVALID_INPUT
             - IDEMPOTENCY_CONFLICT
+            - CONVERSATION_EXISTS
             - USER_BUSY
             - STREAM_BUSY
             - STREAM_REQUIRED
