@@ -30,6 +30,8 @@ paths:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1generations~1{generationId}~1stop
   /api/shared/events:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1events
+  /api/shared/events/close:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1events~1close
   /api/people:
     $ref: ./people.yaml#/paths/~1api~1people
   /api/people/{userId}/picture:

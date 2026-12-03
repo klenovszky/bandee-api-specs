@@ -914,6 +914,34 @@ paths:
           schema:
             type: "string"
             maxLength: 1024
+  /api/shared/events/close:
+    post:
+      tags: [SharedChat]
+      operationId: closeSharedEvents
+      summary: Release one read-only event subscription
+      description: "Idempotently complete the subscription identified by its HTTP X-Request-ID, scoped to the current authenticated user and session. The identifier grants no access. Missing or already replaced subscriptions return 204. No messages, membership or paid generation are changed. A proxy keeps the upstream reader open until this acknowledgement before aborting its transport when the downstream reader leaves. Normal completion produces no INFO or ERROR log."
+      security:
+        - browserSession: []
+      parameters:
+        - name: feedRequestId
+          in: query
+          required: true
+          schema: {type: string, format: uuid}
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: {type: string}
+      responses:
+        "204":
+          description: Subscription released or already absent
+        "400":
+          $ref: "#/components/responses/Failure"
+        "401":
+          $ref: "#/components/responses/Failure"
+        "403":
+          $ref: "#/components/responses/Failure"
+        "500":
+          $ref: "#/components/responses/Failure"
 components:
   securitySchemes:
     browserSession:
