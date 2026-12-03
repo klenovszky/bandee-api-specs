@@ -10,6 +10,8 @@ paths:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations
   /api/shared/conversations/{conversationId}:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}
+  /api/shared/conversations/{conversationId}/close:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1close
   /api/shared/conversations/{conversationId}/leave:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1leave
   /api/shared/conversations/{conversationId}/read-state:
