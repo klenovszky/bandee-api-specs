@@ -867,6 +867,7 @@ paths:
         - "SharedChat"
       operationId: "readSharedEvents"
       summary: "Subscribe without starting or cancelling paid work"
+      description: "An optional feedId identifies one browser document's subscription slot. After validating authorization and the cursor, a new subscription replaces the previous feed with the same authenticated user, session and feedId before consuming connection capacity. Account and room feeds share this slot. Other tabs and sessions remain independent and subject to connection limits. The identifier grants no access. Clients keep it stable across view changes and retries, generate it independently in each browser document, and never share it through persistent storage. Omitting it retains independent, limited subscriptions."
       security:
         -
           browserSession: []
@@ -894,6 +895,13 @@ paths:
         "503":
           "$ref": "#/components/responses/Failure"
       parameters:
+        -
+          name: "feedId"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            format: "uuid"
         -
           name: "conversationId"
           in: "query"
