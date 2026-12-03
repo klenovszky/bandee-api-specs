@@ -256,7 +256,7 @@ paths:
         - "SharedChat"
       operationId: "leaveSharedConversation"
       summary: "Leave the current membership epoch"
-      description: "Release the caller's active conversation slot. When the last administrator leaves, automatically promote the oldest remaining eligible member in the same transaction. Preserve remaining members and their history; only a room without human members is cleaned up."
+      description: "Release the caller's active conversation slot. Every current group participant is an administrator; leaving does not transfer administrator rights or change other members' rights. Preserve remaining members and their history; only a room without human members is cleaned up."
       security:
         -
           browserSession: []
@@ -397,6 +397,7 @@ paths:
         - "SharedChat"
       operationId: "setSharedMemberRole"
       summary: "Change a current member role without removing the last administrator"
+      description: "All current participants in an immediately connected group or a room with more than two current human members are administrators. Demoting a group member is forbidden (409 FORBIDDEN). The role command remains available for direct conversations."
       security:
         -
           browserSession: []
@@ -982,7 +983,7 @@ components:
         connectImmediately:
           type: "boolean"
           default: false
-          description: "With at least two other accounts and resumeExisting false, resume the latest open group with exactly these current accounts and the same Bandee choice, or create all memberships atomically without invitations or acceptance. Resumption preserves roles and history; concurrent selections serialize. The creator is ADMIN; other accounts are MEMBER. All participant quotas and the room member limit apply. Newly connected participants discover the room through their account event feed."
+          description: "With at least two other accounts and resumeExisting false, resume the latest open group with exactly these current accounts and the same Bandee choice, or create all memberships atomically without invitations or acceptance. Resumption preserves history; concurrent selections serialize. Every current group participant is ADMIN, including later accepted invitees. All participant quotas and the room member limit apply. Newly connected participants discover the room through their account event feed."
         bandeeIncluded:
           type: "boolean"
           default: true
