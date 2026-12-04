@@ -189,7 +189,26 @@ components:
         remembered:
           type: boolean
           default: false
-          description: A valid browser cookie identifies an active, enabled, unexpired secret account. Presentation hint only; never authenticates the session, extends activity, or reveals account details. False when absent. Offer secret sign-in on login when true, otherwise on registration.
+          description: A valid browser cookie identifies an active, enabled, unexpired secret account. Presentation hint only; never authenticates the session or extends activity. False when absent. Offer secret sign-in on login when true, otherwise on registration.
+        rememberedAccount:
+          type: object
+          additionalProperties: false
+          required: [displayName]
+          description: >-
+            Sign-in button preview for the active secret account identified by the
+            validated HttpOnly browser cookie. Present only when remembered is true.
+            Does not authenticate, renew activity or expose an ID, email or credential.
+            Returned with Cache-Control no-store; never persist in browser storage.
+          properties:
+            displayName: { type: string, description: Current profile display name including custom override }
+            picture:
+              type: string
+              format: uri
+              description: >-
+                Selected static profile icon URL or a data:image/png;base64 URI
+                containing the existing sanitized uploaded profile image. Absent for
+                initials; render initials from displayName. No authenticated image URL
+                or user identifier is exposed before sign-in.
         enabled: { type: boolean }
         aiEnabled: { type: boolean }
         emptyIdleSeconds: { type: integer, format: int64, minimum: 1 }
