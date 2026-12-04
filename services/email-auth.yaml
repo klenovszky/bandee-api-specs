@@ -15,10 +15,10 @@ paths:
     post:
       tags: [EmailAuth]
       operationId: requestEmailRegistration
-      summary: Request registration instructions or report an existing email/password account
+      summary: Request registration instructions or report an existing account
       description: >-
         HTTP 409 EMAIL_ALREADY_REGISTERED means the normalized address already has an
-        email/password identity. Google-only identities do not count as registered here.
+        email/password identity or a non-deleted Google account, including disabled accounts.
         Address ownership is still verified by the emailed link before password selection.
       security: []
       parameters:
@@ -54,6 +54,8 @@ paths:
         session identifier and CSRF token, as on login. Rejects authenticated sessions.
         Retrieve the resulting account through the session endpoint. Opening the link
         alone never signs in. Password recovery remains separate and never signs in.
+        HTTP 409 EMAIL_ALREADY_REGISTERED rejects a token if a non-deleted Google account
+        now owns its normalized address, including accounts created after the link request.
       security: []
       parameters:
         - $ref: '#/components/parameters/Csrf'
