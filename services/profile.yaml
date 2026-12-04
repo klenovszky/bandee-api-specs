@@ -4,6 +4,33 @@ info:
   version: 0.1.0
   description: Private profile customization for authenticated active registered and guest accounts.
 paths:
+  /api/profile/name/availability:
+    post:
+      tags: [Profile]
+      operationId: checkProfileNameAvailability
+      summary: Check a proposed name for the current account without saving it
+      description: >-
+        Requires an active authenticated account and CSRF. Applies the same trimmed,
+        2 to 80 Unicode code point and case-insensitive duplicate rules as name updates.
+        Returns only availability, never another account identity. Does not reserve
+        or save the name, change a profile, or renew guest activity. No caching.
+        Availability is advisory; saving rechecks under the existing name lock.
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileName' }
+      responses:
+        '200':
+          description: Current availability
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileNameAvailability' }
+        '400': { $ref: '#/components/responses/Failure' }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
   /api/profile/name:
     delete:
       tags: [Profile]
@@ -108,6 +135,12 @@ components:
         application/json:
           schema: { $ref: './chat-v1.yaml#/components/schemas/Problem' }
   schemas:
+    ProfileNameAvailability:
+      type: object
+      additionalProperties: false
+      required: [available]
+      properties:
+        available: { type: boolean }
     UpdateProfileName:
       type: object
       additionalProperties: false

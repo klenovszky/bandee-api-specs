@@ -42,6 +42,8 @@ paths:
     $ref: ./people.yaml#/paths/~1api~1people~1{userId}~1picture
   /api/profile/name:
     $ref: ./profile.yaml#/paths/~1api~1profile~1name
+  /api/profile/name/availability:
+    $ref: ./profile.yaml#/paths/~1api~1profile~1name~1availability
   /api/profile/picture:
     $ref: ./profile.yaml#/paths/~1api~1profile~1picture
   /api/auth/email/registration:
