@@ -146,7 +146,8 @@ paths:
       tags:
         - "SharedChat"
       operationId: "renameSharedConversation"
-      summary: "Rename a shared conversation as an administrator"
+      summary: "Rename a group as any active participant"
+      description: "Every active group participant may rename the group, including legacy MEMBER roles. Direct conversations retain the administrator requirement. Names are trimmed, nonblank, at most 120 Unicode code points and contain no control characters. The change is shared by all participants through ROOM_CHANGED events."
       security:
         -
           browserSession: []
@@ -1046,6 +1047,7 @@ components:
         title:
           type: "string"
           maxLength: 120
+          description: "If omitted, a new group is named Csoport for Hungarian or Group for English. A direct conversation keeps its existing default. Resuming a group preserves its name. Adding people to turn a direct conversation into a group assigns the group default once; subsequent additions preserve the chosen name."
         responseLanguage:
           type: "string"
           enum:
