@@ -186,6 +186,10 @@ components:
         disabling it alone does not revoke existing access or stop cleanup.
         aiEnabled is only feature availability, not a budget or generation guarantee.
       properties:
+        remembered:
+          type: boolean
+          default: false
+          description: A valid browser cookie identifies an active, enabled, unexpired secret account. Presentation hint only; never authenticates the session, extends activity, or reveals account details. False when absent. Offer secret sign-in on login when true, otherwise on registration.
         enabled: { type: boolean }
         aiEnabled: { type: boolean }
         emptyIdleSeconds: { type: integer, format: int64, minimum: 1 }
