@@ -2,13 +2,13 @@ openapi: 3.0.3
 info:
   title: Bandee Profile Worker API
   version: 1.0.0
-security: []
+security: [{ profileWorkerBearer: [] }]
 paths:
   /internal/profile/jobs/claim:
     post:
       tags: [ProfileWorker]
       operationId: claimProfileJob
-      description: Claims at most one job. No profile content is returned. No service authentication is used within the internal platform.
+      description: Claims at most one job. No profile content is returned. Only the dedicated worker credential is accepted.
       responses:
         '200':
           description: Lease or empty queue
@@ -39,6 +39,8 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ProfileJobLease' }
 components:
+  securitySchemes:
+    profileWorkerBearer: { type: http, scheme: bearer }
   schemas:
     ProfileJobLease:
       type: object

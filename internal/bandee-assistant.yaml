@@ -13,6 +13,10 @@ paths:
   /internal/ai/generations/{requestId}/detach:
     $ref: ./chat-v1.yaml#/paths/~1internal~1ai~1generations~1{requestId}~1detach
 components:
+  securitySchemes:
+    serviceBearer:
+      type: http
+      scheme: bearer
   schemas:
     TraceBatch:
       $ref: ../shared/tracing.yaml#/components/schemas/TraceBatch
