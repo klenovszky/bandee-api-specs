@@ -1513,6 +1513,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        lastMessage:
+          type: string
+          maxLength: 240
+          description: Plain single-line preview of the latest nonempty complete message owned by the caller in this private conversation. Absent without a complete message. Excludes incomplete AI output.
         id:
           type: string
           format: uuid

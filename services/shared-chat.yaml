@@ -147,7 +147,7 @@ paths:
         - "SharedChat"
       operationId: "renameSharedConversation"
       summary: "Rename a group as any active participant"
-      description: "Every active group participant may rename the group, including legacy MEMBER roles. Direct conversations retain the administrator requirement. Names are trimmed, nonblank, at most 120 Unicode code points and contain no control characters. The change is shared by all participants through ROOM_CHANGED events."
+      description: "Every active group participant may rename the group, including legacy MEMBER roles. Direct conversations retain the administrator requirement. Names are trimmed, nonblank, at most 20 Unicode code points for groups or 120 for direct conversations, and contain no control characters. Existing longer group names remain readable until renamed. The change is shared by all participants through ROOM_CHANGED events."
       security:
         -
           browserSession: []
@@ -1047,7 +1047,7 @@ components:
         title:
           type: "string"
           maxLength: 120
-          description: "If omitted, a new group is named Csoport for Hungarian or Group for English. A direct conversation keeps its existing default. Resuming a group preserves its name. Adding people to turn a direct conversation into a group assigns the group default once; subsequent additions preserve the chosen name."
+          description: "At most 20 Unicode code points for a group or 120 for a direct conversation. If omitted, a new group is named Csoport for Hungarian or Group for English. A direct conversation keeps its existing default. Resuming a group preserves its name. Adding people to turn a direct conversation into a group assigns the group default once; subsequent additions preserve the chosen name."
         responseLanguage:
           type: "string"
           enum:
@@ -1140,6 +1140,13 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        lastMessage:
+          type: string
+          maxLength: 240
+          description: Plain single-line preview of the latest nonempty complete message visible to the caller in this membership epoch. Excludes pre-join and cleared history, deleted messages and incomplete AI output. Absent without a visible message. Listing never marks messages read.
+        lastMessageUnread:
+          type: boolean
+          description: True only when the previewed message is incoming and newer than the caller's read position. Own messages are never unread.
         unavailableInviteeIds:
           type: array
           uniqueItems: true
@@ -1479,6 +1486,7 @@ components:
           type: "string"
           minLength: 1
           maxLength: 120
+          description: At most 20 Unicode code points for a group or 120 for a direct conversation, after trimming. The server validates the limit against the current room type.
       required:
         - "clientOperationId"
         - "title"
