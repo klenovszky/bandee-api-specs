@@ -1,0 +1,172 @@
+openapi: 3.0.3
+info:
+  title: Bandee Personal Profile
+  version: 1.0.0
+  description: Published self-reported information, visible only to active authenticated accounts.
+paths:
+  /api/profile/personal:
+    get:
+      tags: [PersonalProfile]
+      operationId: getOwnPersonalProfile
+      responses:
+        '200':
+          description: Own profile and learning controls; Cache-Control no-store
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OwnPersonalProfile' }
+    delete:
+      tags: [PersonalProfile]
+      operationId: clearPersonalProfile
+      description: Immediately clears information, invalidates pending work and requires explicit permission for future learning.
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      responses:
+        '204': { description: Cleared without an AI call }
+  /api/people/{userId}/personal-profile:
+    get:
+      tags: [PersonalProfile]
+      operationId: getPersonalProfile
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Published information only; never includes learning rules; Cache-Control no-store
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalProfile' }
+  /api/profile/personal/information/{informationId}:
+    delete:
+      tags: [PersonalProfile]
+      operationId: deletePersonalInformation
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+        - { name: informationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Removed and learning topic protected }
+  /api/profile/personal/learning:
+    put:
+      tags: [PersonalProfile]
+      operationId: updatePersonalLearning
+      description: Changes the general learning mode; individual deleted-topic protections remain.
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonalLearning' }
+      responses:
+        '204': { description: Learning mode updated }
+  /api/profile/personal/offers/{offerId}/response:
+    post:
+      tags: [PersonalProfile]
+      operationId: respondPersonalOffer
+      description: Accepts only unchanged server-held items belonging to the caller, epoch and unexpired membership lifecycle.
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+        - { name: offerId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonalOfferResponse' }
+      responses:
+        '204': { description: Response recorded idempotently }
+  /api/profile/personal/intake:
+    post:
+      tags: [PersonalProfile]
+      operationId: rememberOwnMessage
+      description: Explicit profile-only extraction of one own sent message. Does not add Bandee or read other messages; exact candidates require subsequent consent.
+      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonalMessageIntake' }
+      responses:
+        '202': { description: Accepted or already accepted }
+components:
+  parameters:
+    Csrf: { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+  schemas:
+    ProfileLocalizedText:
+      type: object
+      additionalProperties: false
+      properties:
+        hu: { type: string, minLength: 1, maxLength: 1000 }
+        en: { type: string, minLength: 1, maxLength: 1000 }
+    PersonalCategory:
+      type: object
+      additionalProperties: false
+      required: [id, label, description]
+      properties:
+        id: { type: string, format: uuid }
+        label: { $ref: '#/components/schemas/ProfileLocalizedText' }
+        description: { type: string, minLength: 1, maxLength: 1000 }
+    PersonalInformation:
+      type: object
+      additionalProperties: false
+      required: [id, categoryId, subject, text]
+      properties:
+        id: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        subject: { type: string, minLength: 1, maxLength: 240 }
+        text: { $ref: '#/components/schemas/ProfileLocalizedText' }
+    PersonalProfile:
+      type: object
+      additionalProperties: false
+      required: [categories, information]
+      properties:
+        categories: { type: array, items: { $ref: '#/components/schemas/PersonalCategory' } }
+        information: { type: array, maxItems: 500, items: { $ref: '#/components/schemas/PersonalInformation' } }
+    PersonalLearningRule:
+      type: object
+      additionalProperties: false
+      required: [subject]
+      properties:
+        subject: { type: string, minLength: 1, maxLength: 240 }
+    PersonalLearning:
+      type: object
+      additionalProperties: false
+      required: [automaticLearning]
+      properties:
+        automaticLearning: { type: boolean }
+    PersonalOfferItem:
+      type: object
+      additionalProperties: false
+      required: [id, subject, text]
+      properties:
+        id: { type: string, format: uuid }
+        subject: { type: string, minLength: 1, maxLength: 240 }
+        text: { $ref: '#/components/schemas/ProfileLocalizedText' }
+    PersonalOffer:
+      type: object
+      additionalProperties: false
+      required: [id, version, expiresAt, items]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer, format: int64 }
+        expiresAt: { type: string, format: date-time }
+        items: { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/PersonalOfferItem' } }
+    OwnPersonalProfile:
+      type: object
+      additionalProperties: false
+      required: [enabled, profile, automaticLearning, learningRules, offers]
+      properties:
+        enabled: { type: boolean }
+        profile: { $ref: '#/components/schemas/PersonalProfile' }
+        automaticLearning: { type: boolean }
+        learningRules: { type: array, items: { $ref: '#/components/schemas/PersonalLearningRule' } }
+        offers: { type: array, items: { $ref: '#/components/schemas/PersonalOffer' } }
+    PersonalOfferResponse:
+      type: object
+      additionalProperties: false
+      required: [version, acceptedItemIds]
+      properties:
+        version: { type: integer, format: int64, minimum: 1 }
+        acceptedItemIds: { type: array, maxItems: 20, uniqueItems: true, items: { type: string, format: uuid } }
+    PersonalMessageIntake:
+      type: object
+      additionalProperties: false
+      required: [messageId, shared]
+      properties:
+        messageId: { type: string, format: uuid }
+        shared: { type: boolean }

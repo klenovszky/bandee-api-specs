@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info:
+  title: Bandee Profile Worker API
+  version: 1.0.0
+security: [{ profileWorkerBearer: [] }]
+paths:
+  /internal/profile/jobs/claim:
+    post:
+      tags: [ProfileWorker]
+      operationId: claimProfileJob
+      description: Claims at most one job. No profile content is returned. Only the dedicated worker credential is accepted.
+      responses:
+        '200':
+          description: Lease or empty queue
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileJobLease' }
+  /internal/profile/jobs/{jobId}/execute:
+    post:
+      tags: [ProfileWorker]
+      operationId: executeProfileJob
+      description: Starts or follows the single fenced backend execution; backend alone receives trusted assistant output. Never accepts arbitrary profile results.
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Profile-Lease, in: header, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Execution scheduled or already running }
+  /internal/profile/jobs/{jobId}/heartbeat:
+    post:
+      tags: [ProfileWorker]
+      operationId: heartbeatProfileJob
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Profile-Lease, in: header, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Current fenced job status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileJobLease' }
+components:
+  securitySchemes:
+    profileWorkerBearer: { type: http, scheme: bearer }
+  schemas:
+    ProfileJobLease:
+      type: object
+      additionalProperties: false
+      required: [state]
+      properties:
+        jobId: { type: string, format: uuid }
+        leaseToken: { type: string, format: uuid }
+        state: { type: string, enum: [EMPTY, CLAIMED, RUNNING, APPLIED, OFFERED, SUPERSEDED, WAITING_BUDGET, RECONCILING, FAILED] }
