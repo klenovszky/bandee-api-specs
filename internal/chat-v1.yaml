@@ -6,8 +6,7 @@ info:
     Internal contract; no browser client generation. Private network plus mandatory shared service bearer
     authentication. No cookies, end-user IDs or prices are trusted here. Provider generation has no automatic
     retry at any layer. SSE transport is explicitly implemented and tested.
-security:
-  - serviceBearer: []
+security: []
 tags:
   - name: AiPreparation
   - name: AiGeneration
@@ -58,8 +57,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Problem'
-      security:
-        - serviceBearer: []
+      security: []
     parameters:
       - name: X-Bandee-Trace-ID
         in: header
@@ -136,8 +134,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PrepareGeneration'
-      security:
-        - serviceBearer: []
+      security: []
     parameters:
       - name: X-Bandee-Trace-ID
         in: header
@@ -226,8 +223,7 @@ paths:
         plan never invoke the provider again; return 409/status evidence. Commit process-local provider
         boundary before SDK invocation. Unknown transport results are never automatically replayed.
         Cancellation tries to stop provider execution; usage may be absent and cost uncertain.
-      security:
-        - serviceBearer: []
+      security: []
     get:
       operationId: getGenerationStatus
       tags:
@@ -301,8 +297,7 @@ paths:
           schema:
             type: string
             format: uuid
-      security:
-        - serviceBearer: []
+      security: []
     delete:
       operationId: cancelGeneration
       tags:
@@ -376,8 +371,7 @@ paths:
           schema:
             type: string
             format: uuid
-      security:
-        - serviceBearer: []
+      security: []
     parameters:
       - name: X-Bandee-Trace-ID
         in: header
@@ -400,7 +394,7 @@ paths:
         - AiGeneration
       summary: Keep the original bounded execution alive for content-free final usage
       description: >-
-        Authenticated opt-in after durable user Stop. Idempotent for the same request, dispatch token and
+        Internal opt-in after durable user Stop. Idempotent for the same request, dispatch token and
         assistant instance. Acknowledgement allows provider execution to survive internal transport loss until
         its ORIGINAL deadline and limits. Discard all subsequent content, retain final usage until deadline
         plus ten minutes. No new invocation, deadline extension or capacity exemption. A restart loses
@@ -437,8 +431,7 @@ paths:
           description: Original execution not present
         '409':
           description: Dispatch or instance mismatch
-      security:
-        - serviceBearer: []
+      security: []
     parameters:
       - name: X-Bandee-Trace-ID
         in: header
@@ -455,10 +448,6 @@ paths:
           type: string
           format: uuid
 components:
-  securitySchemes:
-    serviceBearer:
-      type: http
-      scheme: bearer
   schemas:
     ModelCapabilities:
       type: object
