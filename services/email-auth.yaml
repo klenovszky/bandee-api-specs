@@ -11,6 +11,36 @@ info:
     Google and email identities never merge by address. Login rejects authenticated sessions.
     Password changes revoke old sessions, renew the current session and never refund uncertain AI execution costs.
 paths:
+  /api/auth/email/registration/availability:
+    post:
+      tags: [EmailAuth]
+      operationId: checkEmailRegistrationAvailability
+      summary: Check whether an email address can start registration without sending mail
+      description: >-
+        Requires an anonymous session and session-bound CSRF. Uses registration address
+        normalization and the same email/password and non-deleted Google-account checks,
+        including disabled accounts. Returns only availability. Sends no mail, creates no
+        identity or verification token, and does not consume delivery quotas. Limited to
+        120 checks per network per minute. No caching. Registration rechecks availability.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailAddressRequest' }
+      responses:
+        '200':
+          description: Current registration availability
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailRegistrationAvailability' }
+        '400': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
+        '409': { $ref: '#/components/responses/Failure' }
+        '429': { $ref: '#/components/responses/Failure' }
+        '503': { $ref: '#/components/responses/Failure' }
   /api/auth/email/registration:
     post:
       tags: [EmailAuth]
@@ -259,6 +289,12 @@ components:
           schema:
             $ref: './chat-v1.yaml#/components/schemas/Problem'
   schemas:
+    EmailRegistrationAvailability:
+      type: object
+      additionalProperties: false
+      required: [available]
+      properties:
+        available: { type: boolean }
     EmailAddressRequest:
       type: object
       additionalProperties: false

@@ -48,6 +48,8 @@ paths:
     $ref: ./profile.yaml#/paths/~1api~1profile~1picture
   /api/auth/email/registration:
     $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1registration
+  /api/auth/email/registration/availability:
+    $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1registration~1availability
   /api/auth/email/registration/complete:
     $ref: ./email-auth.yaml#/paths/~1api~1auth~1email~1registration~1complete
   /api/auth/email/login:
