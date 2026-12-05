@@ -167,7 +167,7 @@ components:
         picture:
           type: string
           format: uri
-          description: Optional profile picture URL. Registered accounts default to initials; a Google picture requires explicit GOOGLE selection. Uploaded pictures use a private same-origin authenticated endpoint; other accounts cannot read them.
+          description: Optional profile picture URL. All accounts default to their stable, randomly assigned secret avatar; a Google picture requires explicit GOOGLE selection. Uploaded pictures use a private same-origin authenticated endpoint; other accounts cannot read them.
         googlePicture:
           type: boolean
           default: false
@@ -175,7 +175,7 @@ components:
         providerPicture:
           type: string
           format: uri
-          description: Optional validated original Google session picture, independent of custom overrides. Used to explicitly select the original Google picture. Removing a picture selects initials. Absent for email and guest sessions and when Google provides no valid picture. This URL grants no account access.
+          description: Optional validated original Google session picture, independent of custom overrides. Used to explicitly select the original Google picture. Removing a picture restores the account's original secret avatar. Absent for email and guest sessions and when Google provides no valid picture. This URL grants no account access.
     GuestAccess:
       type: object
       additionalProperties: false
@@ -206,8 +206,8 @@ components:
               format: uri
               description: >-
                 Selected static profile icon URL or a data:image/png;base64 URI
-                containing the existing sanitized uploaded profile image. Absent for
-                initials; render initials from displayName. No authenticated image URL
+                containing the existing sanitized uploaded profile image. Without a custom
+                picture, the original secret avatar is returned. Never render initials. No authenticated image URL
                 or user identifier is exposed before sign-in.
         enabled: { type: boolean }
         aiEnabled: { type: boolean }

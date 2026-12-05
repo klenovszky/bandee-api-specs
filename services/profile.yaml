@@ -81,8 +81,10 @@ paths:
         strips metadata and stores a PNG of at most 1 MiB. Other image formats and external URLs are rejected.
         Saves are limited to 10 per account per hour; shared picture storage is bounded.
         BANDEE and PERSON select built-in presets and discard a previous upload.
-        INITIALS removes any previous picture and selects initials for every account, including Google accounts.
-        Registered accounts display initials by default until a picture is explicitly selected.
+        INITIALS is the legacy wire value for resetting to the original secret avatar; it never renders initials.
+        Every account receives one stable, randomly selected built-in secret avatar when created.
+        Removing an uploaded, preset or Google picture restores that same original avatar.
+        A Google picture is shown only after explicit selection.
         The Google picture URL is never copied into uploaded storage.
         GOOGLE replaces any custom picture with the validated Google picture from the current
         authenticated Google session, and explicitly permits its URL to be shown to other active users

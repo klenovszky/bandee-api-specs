@@ -81,7 +81,7 @@ components:
         displayName: { type: string }
         picture:
           type: string
-          description: Same-origin authenticated uploaded picture path or built-in static icon path; absent for initials. Never a provider URL.
+          description: Same-origin authenticated uploaded picture path or built-in static icon path; defaults to the account's original secret avatar when no custom picture is selected. Never a provider URL.
         lastMessage:
           type: string
           maxLength: 240
