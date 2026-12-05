@@ -6,6 +6,8 @@ info:
 paths:
   /internal/ai/capabilities:
     $ref: ./chat-v1.yaml#/paths/~1internal~1ai~1capabilities
+  /internal/ai/prepare/{requestId}:
+    $ref: ./chat-v1.yaml#/paths/~1internal~1ai~1prepare~1{requestId}
   /internal/ai/prepare:
     $ref: ./chat-v1.yaml#/paths/~1internal~1ai~1prepare
   /internal/ai/generations/{requestId}:

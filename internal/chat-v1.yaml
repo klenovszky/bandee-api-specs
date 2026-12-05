@@ -75,6 +75,18 @@ paths:
         schema:
           type: string
           format: uuid
+  /internal/ai/prepare/{requestId}:
+    delete:
+      operationId: discardPreparedGeneration
+      tags: [AiPreparation]
+      summary: Discard an unconsumed private preparation without invoking the provider
+      description: Requires service authentication and the exact preparation token. Idempotently removes only the matching request and token; does not cancel an already dispatched generation or alter accounting.
+      parameters:
+        - { name: requestId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: X-Preparation-Token, in: header, required: true, schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' } }
+      responses:
+        '204': { description: Matching private preparation discarded or no longer present }
+        '401': { description: Missing or invalid service authentication }
   /internal/ai/prepare:
     post:
       operationId: prepareGeneration
