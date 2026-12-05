@@ -66,7 +66,9 @@ paths:
         Acts only on the current guest principal. A registered user is rejected
         with 409 SESSION_CONFLICT; this is not a registered-account deletion API.
         Acceptance atomically expires the guest and revokes every guest session,
-        clears the browser cookie and queues the resumable cleanup lifecycle.
+        expires Bandee cookies on their original paths and queues the resumable cleanup lifecycle.
+        The response requests cache and storage clearing on this device. The client also clears
+        localStorage and sessionStorage after acceptance, then returns to the signed-out start page.
         Cancellation and financial reconciliation remain authoritative; a 202
         response does not claim provider termination or completed content erasure.
         Content-free accounting records may remain under their separate retention
@@ -78,6 +80,13 @@ paths:
       responses:
         '202':
           description: Access revoked; asynchronous content deletion accepted
+          headers:
+            Clear-Site-Data:
+              schema: {type: string}
+              description: Requests clearing this origin's cache and storage.
+            Set-Cookie:
+              schema: {type: string}
+              description: Expires Bandee session, remembered guest, deletion receipt and preference cookies on their original paths.
         '401':
           $ref: '#/components/responses/GuestProblem'
         '403':
