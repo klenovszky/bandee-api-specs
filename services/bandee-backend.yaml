@@ -12,10 +12,6 @@ paths:
     $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1information~1{informationId}
   /api/profile/personal/learning:
     $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1learning
-  /api/profile/personal/offers/{offerId}/response:
-    $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1offers~1{offerId}~1response
-  /api/profile/personal/intake:
-    $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1intake
   /api/chat/conversations/cleanup:
     $ref: ./conversation-cleanup.yaml#/paths/~1api~1chat~1conversations~1cleanup
   /api/browser-data/clear:
