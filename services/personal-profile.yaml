@@ -81,6 +81,9 @@ components:
       additionalProperties: false
       required: [categories, information]
       properties:
+        notesVisible:
+          type: boolean
+          description: Public notes availability for this profile. False when collection or profile processing is disabled. Read-only visibility hint, without learning rules or editing controls. Missing means unavailable.
         categories: { type: array, items: { $ref: '#/components/schemas/PersonalCategory' } }
         information: { type: array, maxItems: 500, items: { $ref: '#/components/schemas/PersonalInformation' } }
     PersonalLearningRule:
