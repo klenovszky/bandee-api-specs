@@ -1485,6 +1485,8 @@ components:
             - EMAIL_ALREADY_REGISTERED
             - EMAIL_PASSWORD_REJECTED
             - INVALID_INPUT
+            - ADMIN_TARGET_CHANGED
+            - ADMIN_ACCOUNT_LINKED
             - IDEMPOTENCY_CONFLICT
             - CONVERSATION_EXISTS
             - USER_BUSY

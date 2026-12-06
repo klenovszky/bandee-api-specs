@@ -4,6 +4,12 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/admin/users:
+    $ref: ./admin-users.yaml#/paths/~1api~1admin~1users
+  /api/admin/users/{userId}/picture:
+    $ref: ./admin-users.yaml#/paths/~1api~1admin~1users~1{userId}~1picture
+  /api/admin/users/deletion:
+    $ref: ./admin-users.yaml#/paths/~1api~1admin~1users~1deletion
   /api/diagnostics/browser-failures:
     post:
       tags: [BrowserDiagnostics]

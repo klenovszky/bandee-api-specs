@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: Bandee owner user administration
+  version: 1.0.0
+paths:
+  /api/admin/users:
+    get:
+      tags: [AdminUsers]
+      operationId: listAdminUsers
+      description: Active registered owner only. Lists accounts including disabled and retained accounting records, without email or credentials. Search is a literal case-insensitive display-name substring. Version is an opaque concurrency token, never authorization.
+      security: [{browserSession: []}]
+      parameters:
+        - {in: query, name: search, schema: {type: string, maxLength: 200, default: ''}}
+        - {in: query, name: page, schema: {type: integer, minimum: 1, default: 1}}
+        - {in: query, name: size, schema: {type: integer, enum: [25, 50], default: 25}}
+      responses:
+        '200':
+          description: Current page; Cache-Control private, no-store
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminUserPage'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /api/admin/users/{userId}/picture:
+    get:
+      tags: [AdminUsers]
+      operationId: getAdminUserPicture
+      description: Active registered owner only. Reads the existing sanitized uploaded PNG, including for disabled accounts. Never proxies external providers.
+      security: [{browserSession: []}]
+      parameters:
+        - {in: path, name: userId, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Uploaded PNG; Cache-Control private, no-store
+          content:
+            image/png:
+              schema: {type: string, format: binary}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /api/admin/users/deletion:
+    post:
+      tags: [AdminUsers]
+      operationId: deleteAdminUsers
+      description: >-
+        Active registered owner and CSRF required. Permanently deletes only the exact
+        confirmed account UUIDs and their private content, credentials and financial detail.
+        The owner cannot be deleted. Opaque list versions fence changed targets.
+        All targets and the audit commit atomically. An operation ID is bound to the
+        actor and canonical targets/reason; identical replay returns the original result.
+        Active or uncertain work does not block deletion: dispatch/profile leases and
+        shared output are fenced, pending reservations become conservative global/guest-pool
+        charges, without inventing provider usage or execution-end evidence. Already
+        settled global/pool spending, other accounts, their mail and global creation
+        counters are preserved. Shared history survives with anonymized memberships.
+        A target linked to an unselected accounting account is rejected atomically.
+      security: [{browserSession: []}]
+      parameters:
+        - {in: header, name: X-CSRF-TOKEN, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DeleteAdminUsers'}
+      responses:
+        '200':
+          description: Permanent deletion committed, or identical command replay
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminUserDeletionResult'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+components:
+  securitySchemes:
+    browserSession: {type: apiKey, in: cookie, name: BANDEE_SESSION}
+  responses:
+    Problem:
+      description: Safe structured failure; ADMIN_TARGET_CHANGED or ADMIN_ACCOUNT_LINKED for conflicting targets, IDEMPOTENCY_CONFLICT for reused command payloads
+      content:
+        application/problem+json:
+          schema: {$ref: './chat-v1.yaml#/components/schemas/Problem'}
+  schemas:
+    AdminUserSummary:
+      type: object
+      required: [id, displayName, kind, enabled, retired, owner, version]
+      properties:
+        id: {type: string, format: uuid}
+        displayName: {type: string}
+        picture: {type: string}
+        kind: {type: string, enum: [REGISTERED, GUEST]}
+        enabled: {type: boolean}
+        retired: {type: boolean}
+        owner: {type: boolean}
+        version: {type: string, pattern: '^[a-f0-9]{64}$'}
+    AdminUserPage:
+      type: object
+      required: [items, total, page, size]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AdminUserSummary'}}
+        total: {type: integer, format: int64}
+        page: {type: integer}
+        size: {type: integer}
+    AdminUserTarget:
+      type: object
+      required: [id, version]
+      properties:
+        id: {type: string, format: uuid}
+        version: {type: string, pattern: '^[a-f0-9]{64}$'}
+    DeleteAdminUsers:
+      type: object
+      required: [clientOperationId, users, reason, confirmation]
+      properties:
+        clientOperationId: {type: string, format: uuid}
+        users: {type: array, minItems: 1, maxItems: 50, items: {$ref: '#/components/schemas/AdminUserTarget'}}
+        reason: {type: string, minLength: 1, maxLength: 1000, pattern: '^[^\r\n]+$'}
+        confirmation: {type: boolean, enum: [true]}
+    AdminUserDeletionResult:
+      type: object
+      required: [operationId, deletedCount, conservativeChargeUsd]
+      properties:
+        operationId: {type: string, format: uuid}
+        deletedCount: {type: integer, minimum: 1}
+        conservativeChargeUsd: {type: string, description: Conservative pending-reservation charge kept in the global/pool totals}
