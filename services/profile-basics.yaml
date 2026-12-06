@@ -1,0 +1,94 @@
+openapi: 3.0.3
+info:
+  title: Bandee Public Profile Basics
+  version: 1.0.0
+  description: Structured self-reported public basics, distinct from private account data and collected notes.
+paths:
+  /api/profile/basics:
+    get:
+      tags: [ProfileBasics]
+      operationId: getOwnProfileBasics
+      responses:
+        '200':
+          description: Active caller basics and private editing controls; Cache-Control no-store
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OwnProfileBasics' }
+    put:
+      tags: [ProfileBasics]
+      operationId: updateProfileBasics
+      description: >-
+        Active caller only, including active guest accounts. CSRF required. Replaces both nullable fields atomically.
+        First nonempty save initializes without counting as an edit. First edit is immediate; after edit n,
+        wait n times 24 hours before the next edit, shared by both fields. Clearing or filling a previously
+        empty field counts as an edit after initialization. Identical values do not count. Version protects
+        concurrent edits. Operation ID retries with the identical payload and base version are acknowledged
+        without applying again; reusing an ID with different input is rejected. Does not renew guest access.
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileBasics' }
+      responses:
+        '204': { description: Saved or identical operation acknowledged; Cache-Control no-store }
+        '400': { $ref: '#/components/responses/Failure' }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
+        '409': { $ref: '#/components/responses/Failure' }
+  /api/people/{userId}/profile-basics:
+    get:
+      tags: [ProfileBasics]
+      operationId: getPublicProfileBasics
+      description: Active authenticated reader and active target required. No anonymous access, private account fields or edit controls.
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Public basics only; name and picture continue to use existing directory data. Cache-Control no-store.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileBasics' }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
+components:
+  responses:
+    Failure:
+      description: Safe failure; PROFILE_EDIT_WAIT for cooldown, IDEMPOTENCY_CONFLICT for stale version or conflicting operation ID
+      content:
+        application/json:
+          schema: { $ref: './chat-v1.yaml#/components/schemas/Problem' }
+  schemas:
+    ProfileGender:
+      type: string
+      enum: [MALE, FEMALE, NEITHER]
+    ProfileBasics:
+      type: object
+      additionalProperties: false
+      properties:
+        gender: { $ref: '#/components/schemas/ProfileGender' }
+        birthDate: { type: string, format: date }
+    OwnProfileBasics:
+      type: object
+      additionalProperties: false
+      required: [basics, initialized, modificationCount, version, serverTime]
+      properties:
+        basics: { $ref: '#/components/schemas/ProfileBasics' }
+        initialized: { type: boolean }
+        modificationCount: { type: integer, format: int64, minimum: 0 }
+        version: { type: integer, format: int64, minimum: 0 }
+        nextAllowedAt: { type: string, format: date-time }
+        serverTime: { type: string, format: date-time }
+    UpdateProfileBasics:
+      type: object
+      additionalProperties: false
+      required: [version, clientOperationId]
+      properties:
+        gender:
+          type: string
+          nullable: true
+          enum: [MALE, FEMALE, NEITHER]
+        birthDate: { type: string, format: date, nullable: true }
+        version: { type: integer, format: int64, minimum: 0 }
+        clientOperationId: { type: string, format: uuid }
