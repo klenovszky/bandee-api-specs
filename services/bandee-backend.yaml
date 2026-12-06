@@ -35,8 +35,6 @@ paths:
     $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1learning
   /api/chat/conversations/cleanup:
     $ref: ./conversation-cleanup.yaml#/paths/~1api~1chat~1conversations~1cleanup
-  /api/browser-data/clear:
-    $ref: ./account-deletion.yaml#/paths/~1api~1browser-data~1clear
   /api/shared/conversations:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations
   /api/shared/conversations/{conversationId}:

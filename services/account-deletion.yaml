@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee registered account deletion
-  version: 1.0.0
+  version: 1.0.1
   description: >-
     Delete only the current registered Bandee account, never an external provider account.
     Owner deletion is forbidden until ownership is transferred. Google permission
@@ -10,34 +10,6 @@ info:
     manual limits or administrative restrictions. Finalized content-free cost details
     are retained for 90 days; unresolved financial/execution evidence is not erased.
 paths:
-  /api/browser-data/clear:
-    post:
-      tags: [BrowserData]
-      operationId: clearBrowserData
-      summary: Clear Bandee browser data for the signed-in owner
-      description: Clears browser storage and cache and expires Bandee cookies on this device only. Does not delete server-side accounts, conversations or cost records. Requires the current owner session and CSRF token.
-      security: [{browserSession: []}]
-      parameters:
-        - in: header
-          name: X-CSRF-TOKEN
-          required: true
-          schema: {type: string}
-      responses:
-        '204':
-          description: Browser clearing requested; Cache-Control no-store
-          headers:
-            Clear-Site-Data:
-              schema: {type: string}
-              description: Clears cache and storage, including first-use control hint flags.
-            Set-Cookie:
-              schema: {type: string}
-              description: Expires Bandee cookies on their original paths.
-        '401':
-          $ref: '#/components/responses/Problem'
-        '403':
-          $ref: '#/components/responses/Problem'
-        '503':
-          $ref: '#/components/responses/Problem'
   /api/account-deletion/options:
     get:
       tags: [AccountDeletion]
