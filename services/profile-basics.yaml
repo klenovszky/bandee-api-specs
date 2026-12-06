@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Public Profile Basics
-  version: 1.0.0
+  version: 1.0.1
   description: Structured self-reported public basics, distinct from private account data and collected notes.
 paths:
   /api/profile/basics:
@@ -24,6 +24,10 @@ paths:
         empty field counts as an edit after initialization. Identical values do not count. Version protects
         concurrent edits. Operation ID retries with the identical payload and base version are acknowledged
         without applying again; reusing an ID with different input is rejected. Does not renew guest access.
+        A successful transition from any other gender (including unset) to NEITHER atomically restores the
+        original account-specific default avatar and removes the uploaded or Google picture override.
+        A replay, identical save, rejected edit or birth-date-only edit while already NEITHER does not reset
+        the picture. Clients refresh the current session after a successful save.
       parameters:
         - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
       requestBody:
