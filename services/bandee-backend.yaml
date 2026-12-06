@@ -4,6 +4,23 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/diagnostics/browser-failures:
+    post:
+      tags: [BrowserDiagnostics]
+      operationId: reportBrowserFailure
+      description: Record a bounded, client-reported failure category for an active session.
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+        - name: kind
+          in: query
+          required: true
+          schema: { type: string, enum: [SCRIPT, PROMISE, NETWORK, STREAM, VIEW] }
+      responses:
+        '204': { description: Report processed }
+        '400': { description: Invalid category }
+        '401': { description: Session required }
+        '403': { description: Access denied }
+        '429': { description: Report limit reached }
   /api/profile/basics:
     $ref: ./profile-basics.yaml#/paths/~1api~1profile~1basics
   /api/people/{userId}/profile-basics:
