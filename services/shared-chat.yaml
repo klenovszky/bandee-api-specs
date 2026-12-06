@@ -1250,6 +1250,10 @@ components:
         lastMessageUnread:
           type: boolean
           description: True only when the previewed message is incoming and newer than the caller's read position. Own messages are never unread.
+        lastUnreadSenderMemberId:
+          type: string
+          format: uuid
+          description: Membership ID of the sender of the latest visible unread complete nonempty incoming human message. Uses the caller's membership history and read boundaries. Absent without such a message. Does not mark messages read or identify a sender from another membership epoch as a current member.
         unavailableInviteeIds:
           type: array
           uniqueItems: true
