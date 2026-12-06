@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Public Profile Basics
-  version: 1.0.2
+  version: 1.0.3
   description: Structured self-reported public basics, distinct from private account data and collected notes.
 paths:
   /api/profile/basics:
@@ -21,7 +21,9 @@ paths:
         Active caller only, including active guest accounts. CSRF required. Replaces both nullable fields atomically.
         First nonempty save initializes without counting as an edit. First edit is immediate; after edit n,
         wait n times 24 hours before the next edit, shared by both fields. Clearing or filling a previously
-        empty field counts as an edit after initialization. Identical values do not count. Version protects
+        empty field counts as an edit after initialization. Identical values do not count. The configured
+        workspace owner and accounts on the local backend are exempt from the wait. Exempt edits preserve
+        any previously recorded wait and do not increment its counter. Version protects
         concurrent edits. Operation ID retries with the identical payload and base version are acknowledged
         without applying again; reusing an ID with different input is rejected. Does not renew guest access.
         A successful transition from any other gender (including unset) to NEITHER, or between MALE and
@@ -82,7 +84,13 @@ components:
         initialized: { type: boolean }
         modificationCount: { type: integer, format: int64, minimum: 0 }
         version: { type: integer, format: int64, minimum: 0 }
-        nextAllowedAt: { type: string, format: date-time }
+        cooldownExempt:
+          type: boolean
+          description: The caller can edit without waiting. Absent is equivalent to false.
+        nextAllowedAt:
+          type: string
+          format: date-time
+          description: The earliest time for the next edit, omitted for exempt callers.
         serverTime: { type: string, format: date-time }
     UpdateProfileBasics:
       type: object
