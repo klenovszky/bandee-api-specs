@@ -88,7 +88,8 @@ components:
         gender:
           type: string
           nullable: true
-          enum: [MALE, FEMALE, NEITHER]
+          pattern: '^(MALE|FEMALE|NEITHER)$'
+          description: One of MALE, FEMALE or NEITHER; null clears the value.
         birthDate: { type: string, format: date, nullable: true }
         version: { type: integer, format: int64, minimum: 0 }
         clientOperationId: { type: string, format: uuid }
