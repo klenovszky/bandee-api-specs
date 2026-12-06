@@ -63,6 +63,8 @@ paths:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1generations~1{generationId}~1stop
   /api/shared/events:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1events
+  /api/shared/conversations/{conversationId}/typing:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1typing
   /api/shared/events/close:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1events~1close
   /api/people:
@@ -267,6 +269,8 @@ components:
       $ref: ./shared-chat.yaml#/components/schemas/UpdateSharedReadState
     SharedEvent:
       $ref: ./shared-chat.yaml#/components/schemas/SharedEvent
+    UpdateSharedTyping:
+      $ref: ./shared-chat.yaml#/components/schemas/UpdateSharedTyping
     TraceBatch:
       $ref: ../shared/tracing.yaml#/components/schemas/TraceBatch
     TraceEvent:

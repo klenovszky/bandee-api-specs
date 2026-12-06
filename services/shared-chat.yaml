@@ -933,6 +933,51 @@ paths:
           application/json:
             schema:
               "$ref": "#/components/schemas/SharedCommand"
+  /api/shared/conversations/{conversationId}/typing:
+    post:
+      tags: [SharedChat]
+      operationId: updateSharedTyping
+      summary: Update transient typing presence for the selected room feed
+      description: >-
+        Requires an active account, a non-dormant current membership and session-bound CSRF.
+        Only updates the matching live room feed owned by this session, feedId and membershipId.
+        Missing or replaced feeds are ignored. No draft text is accepted or stored.
+        Presence expires after five seconds without renewal and on feed disconnect.
+        It does not update room history, ordering, unread state, quotas or AI processing.
+        Clients renew at most once every two seconds while editing a nonempty focused composer,
+        and send false on send, blur, hidden page or view change. Updates are serialized per tab.
+      security:
+        - browserSession: []
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSharedTyping'
+      responses:
+        '204':
+          description: Transient update accepted or obsolete feed ignored
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
   /api/shared/events:
     get:
       tags:
@@ -1522,6 +1567,19 @@ components:
           type: "boolean"
       required:
         - "clientOperationId"
+    UpdateSharedTyping:
+      type: object
+      additionalProperties: false
+      required: [feedId, membershipId, typing]
+      properties:
+        feedId:
+          type: string
+          format: uuid
+        membershipId:
+          type: string
+          format: uuid
+        typing:
+          type: boolean
     SharedEvent:
       type: "object"
       additionalProperties: false
@@ -1535,6 +1593,19 @@ components:
             - "GENERATION_CHANGED"
             - "ACCESS_REVOKED"
             - "RESYNC"
+            - "TYPING_CHANGED"
+        typingMemberIds:
+          type: array
+          uniqueItems: true
+          description: >-
+            Complete transient snapshot of other currently typing membership IDs in conversationId.
+            Present only on TYPING_CHANGED in a room feed. Never replayed or persisted; no cursor or
+            sequence advancement. Empty clears the snapshot. Active snapshots renew every two seconds.
+            Clients clear after six seconds without a snapshot, on disconnect, account or room change,
+            and filter against current room members. The sender's own account is excluded across tabs.
+          items:
+            type: string
+            format: uuid
         conversationId:
           type: "string"
           format: "uuid"
