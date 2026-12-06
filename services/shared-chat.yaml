@@ -978,6 +978,60 @@ paths:
           $ref: '#/components/responses/Failure'
         '503':
           $ref: '#/components/responses/Failure'
+  /api/shared/conversations/{conversationId}/history/share:
+    post:
+      tags: [SharedChat]
+      operationId: shareSharedHistory
+      summary: Share all retained non-deleted room history with current participants
+      description: >-
+        Any eligible non-dormant current member may explicitly grant every eligible non-dormant
+        current member access to all retained room messages, including pre-join and personally
+        cleared history. Deleted messages are never restored. Does not grant access to other rooms,
+        departed, dormant or future members. Later clears and joins establish new boundaries.
+        Idempotent clientOperationId commands never grant access to subsequently joined members.
+        Membership and grants are locked atomically. Publishes ROOM_CHANGED for current readers.
+        Included Bandee may use the now commonly visible history for future requests;
+        this operation never starts or replays AI work or profile extraction.
+      security:
+        - browserSession: []
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SharedCommand'
+      responses:
+        '200':
+          description: Current shared conversation after granting history access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedConversation'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+        '429':
+          $ref: '#/components/responses/Failure'
+        '500':
+          $ref: '#/components/responses/Failure'
+        '503':
+          $ref: '#/components/responses/Failure'
   /api/shared/events:
     get:
       tags:
@@ -1185,6 +1239,10 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        historySharingAvailable:
+          type: boolean
+          default: false
+          description: At least one eligible non-dormant current member lacks retained non-deleted history. Any current member may share it.
         lastMessage:
           type: string
           maxLength: 240
