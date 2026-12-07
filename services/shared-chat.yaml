@@ -1391,7 +1391,7 @@ components:
           type: "boolean"
         readBy:
           type: "array"
-          description: "Current eligible human members other than the author whose read watermark covers this visible message. Returned only for the caller's own messages; membership history boundaries apply."
+          description: "Current eligible human members other than the caller whose read watermark covers this visible completed message, including human and Bandee messages. Membership history boundaries apply."
           items:
             "$ref": "#/components/schemas/SharedMember"
         canDelete:
