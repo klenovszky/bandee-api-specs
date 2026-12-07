@@ -35,6 +35,8 @@ paths:
     $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal
   /api/people/{userId}/personal-profile:
     $ref: ./personal-profile.yaml#/paths/~1api~1people~1{userId}~1personal-profile
+  /api/people/{userId}/personal-profile/changes:
+    $ref: ./personal-profile.yaml#/paths/~1api~1people~1{userId}~1personal-profile~1changes
   /api/profile/personal/information/{informationId}:
     $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1information~1{informationId}
   /api/profile/personal/learning:

@@ -4,6 +4,21 @@ info:
   version: 1.0.0
 security: [{ profileWorkerBearer: [] }]
 paths:
+  /internal/profile/work/changes:
+    get:
+      tags: [ProfileWorker]
+      operationId: waitProfileWork
+      description: Read-only long poll. Returns immediately without a cursor or when committed intake, queued work or execution completion changes the cursor; otherwise waits up to waitSeconds. The cursor grants no access. Periodic durable queue checks remain required after timeout or reconnect.
+      parameters:
+        - { name: after, in: query, schema: { type: string, format: uuid } }
+        - { name: waitSeconds, in: query, schema: { type: integer, minimum: 1, maximum: 10, default: 5 } }
+      responses:
+        '200':
+          description: Content-free wake-up cursor; Cache-Control no-store
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileWorkRevision' }
+        '401': { description: Dedicated worker credential required }
   /internal/profile/jobs/claim:
     post:
       tags: [ProfileWorker]
@@ -42,6 +57,12 @@ components:
   securitySchemes:
     profileWorkerBearer: { type: http, scheme: bearer }
   schemas:
+    ProfileWorkRevision:
+      type: object
+      additionalProperties: false
+      required: [revision]
+      properties:
+        revision: { type: string, format: uuid }
     ProfileJobLease:
       type: object
       additionalProperties: false

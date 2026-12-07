@@ -4,6 +4,23 @@ info:
   version: 2.0.0
   description: Published self-reported information, visible only to active authenticated accounts.
 paths:
+  /api/people/{userId}/personal-profile/changes:
+    get:
+      tags: [PersonalProfileUpdates]
+      operationId: waitPersonalProfileChange
+      description: Read-only long poll for active authenticated accounts and an active subject. Returns immediately without a cursor or after a committed profile change, otherwise after at most 20 seconds. Rechecks access before returning. Contains no profile content or learning controls. A cursor is only an invalidation hint, never authorization. Fetch the authorized profile after each changed cursor, including the initial cursor, to avoid subscription races.
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: after, in: query, schema: { type: string, pattern: '^[a-f0-9]{64}$', maxLength: 64 } }
+      responses:
+        '200':
+          description: Opaque profile revision; Cache-Control no-store
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalProfileRevision' }
+        '401': { description: Active session required }
+        '403': { description: Caller or subject unavailable }
+        '429': { description: Too many active subscriptions }
   /api/profile/personal:
     get:
       tags: [PersonalProfile]
@@ -53,6 +70,12 @@ components:
   parameters:
     Csrf: { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
   schemas:
+    PersonalProfileRevision:
+      type: object
+      additionalProperties: false
+      required: [revision]
+      properties:
+        revision: { type: string, pattern: '^[a-f0-9]{64}$', maxLength: 64 }
     ProfileLocalizedText:
       type: object
       additionalProperties: false
