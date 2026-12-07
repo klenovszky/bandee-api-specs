@@ -1196,6 +1196,10 @@ components:
         joinedAt:
           type: "string"
           format: "date-time"
+        readAt:
+          type: "string"
+          format: "date-time"
+          description: "Server-recorded time of the member's latest read watermark advance. Only populated in SharedMessage.readBy; absent for legacy watermarks with no recorded time."
       required:
         - "id"
         - "displayName"
