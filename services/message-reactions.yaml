@@ -38,7 +38,7 @@ paths:
         One durable reaction per account and message. Only active members may react to
         visible completed messages within their history boundary. Personal hiding is respected.
         An empty emoji removes the reaction. Shared readers receive grouped counts and their
-        own selection, without reactor identities. A change invalidates the room feed using
+        own selection and the reactors' public avatar details. A change invalidates the room feed using
         the original message visibility boundary, without creating unread messages,
         changing AI context or restarting generation. Retries reuse clientOperationId.
       security:
@@ -84,3 +84,15 @@ components:
         emoji: {type: string, minLength: 1, maxLength: 64}
         count: {type: integer, minimum: 1}
         own: {type: boolean}
+        users:
+          type: array
+          description: Public avatar details of the accounts who added this reaction, only within the authorized message response. Inactive accounts have a placeholder without identity or picture.
+          items: {$ref: '#/components/schemas/MessageReactionUser'}
+    MessageReactionUser:
+      type: object
+      additionalProperties: false
+      required: [displayName]
+      properties:
+        userId: {type: string, format: uuid}
+        displayName: {type: string}
+        picture: {type: string}
