@@ -1,9 +1,24 @@
 openapi: 3.0.3
 info:
   title: Bandee Public Profile Basics
-  version: 1.0.3
+  version: 1.1.0
   description: Structured self-reported public basics, distinct from private account data and collected notes.
 paths:
+  /api/profile/activity:
+    put:
+      tags: [ProfileBasics]
+      operationId: recordProfileActivity
+      description: >-
+        Active authenticated caller only, including guests. CSRF required. Records server time for
+        foreground app opening or user interaction, at most once per minute. No target, timestamp or
+        other input is accepted. Background polls must not call this operation. Does not extend guest
+        lifetime, initialize profile basics, consume edits or change the profile version.
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Activity recorded or throttled; Cache-Control no-store }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
   /api/profile/basics:
     get:
       tags: [ProfileBasics]
@@ -75,6 +90,14 @@ components:
       properties:
         gender: { $ref: '#/components/schemas/ProfileGender' }
         birthDate: { type: string, format: date }
+        lastActiveAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: >-
+            Last recorded foreground application use, using server time with one-minute precision.
+            Visible to active authenticated readers. Omitted until first recorded use; never inferred
+            from registration, background polling or older data. Not a login timestamp or online status.
     OwnProfileBasics:
       type: object
       additionalProperties: false

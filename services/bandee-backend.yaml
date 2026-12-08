@@ -37,6 +37,8 @@ paths:
         '429': { description: Report limit reached }
   /api/profile/basics:
     $ref: ./profile-basics.yaml#/paths/~1api~1profile~1basics
+  /api/profile/activity:
+    $ref: ./profile-basics.yaml#/paths/~1api~1profile~1activity
   /api/people/{userId}/profile-basics:
     $ref: ./profile-basics.yaml#/paths/~1api~1people~1{userId}~1profile-basics
   /api/profile/personal:
