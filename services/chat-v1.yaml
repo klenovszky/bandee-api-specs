@@ -1431,7 +1431,7 @@ paths:
     delete:
       operationId: hideMessage
       tags: [ChatConversations]
-      summary: Hide a completed Bandee message from an owned private conversation
+      summary: Hide a completed message from an owned private conversation
       description: >-
         Idempotent durable personal visibility. Does not remove retained content from
         AI context or affect request execution, accounting or cost protection.
@@ -1633,6 +1633,16 @@ components:
           type: string
           format: date-time
           description: Authoritative response completion time for assistant messages, when known.
+        replyTo:
+          type: string
+          format: uuid
+          description: The replied-to message in this owned conversation, omitted if personally hidden.
+        replyPreview:
+          type: string
+          maxLength: 280
+        replyRole:
+          type: string
+          enum: [USER, ASSISTANT]
       required:
         - id
         - sequence
@@ -2034,6 +2044,10 @@ components:
         - clientRequestId
         - content
       properties:
+        replyTo:
+          type: string
+          format: uuid
+          description: Optional visible completed message owned by this user in this conversation. Persisted on the new user message and included in request idempotency and model context. Forbidden for opening and retry requests.
         inputAnalysisId:
           type: string
           format: uuid
