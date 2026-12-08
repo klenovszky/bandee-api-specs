@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.0.0
+  version: 1.1.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -128,16 +128,12 @@ components:
         type: &id002
           type: string
           enum:
-          - STRANGER
-          - ACQUAINTANCE
           - FRIEND
           - FAMILY
           - COLLEAGUE
           - BUSINESS_PARTNER
-          - CLASSMATE
           - SEX_PARTNER
           - PARTNER
-          - FIANCE
           - SPOUSE
         ex: &id003
           type: boolean
@@ -189,7 +185,7 @@ components:
           nullable: true
         types:
           type: array
-          maxItems: 11
+          maxItems: 7
           items:
             $ref: '#/components/schemas/RelationTypeInput'
         tags:
@@ -266,7 +262,7 @@ components:
           nullable: true
         types:
           type: array
-          maxItems: 11
+          maxItems: 7
           items:
             $ref: '#/components/schemas/RelationType'
         tags:
