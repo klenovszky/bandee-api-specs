@@ -1,0 +1,301 @@
+openapi: 3.0.3
+info:
+  title: Bandee Person Relations
+  version: 1.0.0
+paths:
+  /api/people/{targetId}/relations/mine:
+    parameters:
+    - &id001
+      name: targetId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      tags:
+      - PersonRelations
+      operationId: getOwnPersonRelation
+      security:
+      - browserSession: []
+      responses:
+        '200':
+          description: Active authenticated readers only. Cache-Control no-store.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonRelation'
+        '400':
+          $ref: ./people.yaml#/components/responses/Failure
+        '401':
+          $ref: ./people.yaml#/components/responses/Failure
+        '403':
+          $ref: ./people.yaml#/components/responses/Failure
+        '404':
+          $ref: ./people.yaml#/components/responses/Failure
+        '409':
+          $ref: ./people.yaml#/components/responses/Failure
+        '500':
+          $ref: ./people.yaml#/components/responses/Failure
+    put:
+      tags:
+      - PersonRelations
+      operationId: updatePersonRelation
+      security:
+      - browserSession: []
+      responses:
+        '200':
+          description: Active authenticated readers only. Cache-Control no-store.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonRelation'
+        '400':
+          $ref: ./people.yaml#/components/responses/Failure
+        '401':
+          $ref: ./people.yaml#/components/responses/Failure
+        '403':
+          $ref: ./people.yaml#/components/responses/Failure
+        '404':
+          $ref: ./people.yaml#/components/responses/Failure
+        '409':
+          $ref: ./people.yaml#/components/responses/Failure
+        '500':
+          $ref: ./people.yaml#/components/responses/Failure
+      parameters:
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePersonRelation'
+      description: Caller-owned directed classification, atomic optimistic version
+        check. Explicit null clears a rating. Contact is classification only. Confirmation
+        is server-owned. Reject unknown properties. No AI or worker writes.
+  /api/people/{targetId}/relations:
+    parameters:
+    - *id001
+    get:
+      tags:
+      - PersonRelations
+      operationId: listPersonRelations
+      security:
+      - browserSession: []
+      responses:
+        '200':
+          description: Active authenticated readers only. Cache-Control no-store.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonRelationsPage'
+        '400':
+          $ref: ./people.yaml#/components/responses/Failure
+        '401':
+          $ref: ./people.yaml#/components/responses/Failure
+        '403':
+          $ref: ./people.yaml#/components/responses/Failure
+        '404':
+          $ref: ./people.yaml#/components/responses/Failure
+        '409':
+          $ref: ./people.yaml#/components/responses/Failure
+        '500':
+          $ref: ./people.yaml#/components/responses/Failure
+      parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+          format: uuid
+components:
+  securitySchemes:
+    browserSession:
+      type: apiKey
+      in: cookie
+      name: BANDEE_SESSION
+  schemas:
+    RelationTypeInput:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - ex
+      properties:
+        type: &id002
+          type: string
+          enum:
+          - STRANGER
+          - ACQUAINTANCE
+          - FRIEND
+          - FAMILY
+          - COLLEAGUE
+          - BUSINESS_PARTNER
+          - CLASSMATE
+          - SEX_PARTNER
+          - PARTNER
+          - FIANCE
+          - SPOUSE
+        ex: &id003
+          type: boolean
+    UpdatePersonRelation:
+      type: object
+      additionalProperties: false
+      required:
+      - sympathy
+      - trust
+      - closeness
+      - romanticAttraction
+      - sexualAttraction
+      - contact
+      - types
+      - tags
+      - version
+      properties:
+        sympathy:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        trust:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        closeness:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        romanticAttraction:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        sexualAttraction:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        contact:
+          type: string
+          enum:
+          - BLOCKED
+          - NEUTRAL
+          - FAVORITE
+          nullable: true
+        types:
+          type: array
+          maxItems: 11
+          items:
+            $ref: '#/components/schemas/RelationTypeInput'
+        tags:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 40
+        version:
+          type: integer
+          format: int64
+          minimum: 0
+    RelationType:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - ex
+      - confirmed
+      properties:
+        type: *id002
+        ex: *id003
+        confirmed:
+          type: boolean
+          readOnly: true
+    PersonRelation:
+      type: object
+      additionalProperties: false
+      required:
+      - sympathy
+      - trust
+      - closeness
+      - romanticAttraction
+      - sexualAttraction
+      - contact
+      - types
+      - tags
+      - version
+      - sourceId
+      - targetId
+      - sourceName
+      properties:
+        sympathy:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        trust:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        closeness:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        romanticAttraction:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        sexualAttraction:
+          type: integer
+          minimum: 1
+          maximum: 5
+          nullable: true
+        contact:
+          type: string
+          enum:
+          - BLOCKED
+          - NEUTRAL
+          - FAVORITE
+          nullable: true
+        types:
+          type: array
+          maxItems: 11
+          items:
+            $ref: '#/components/schemas/RelationType'
+        tags:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 40
+        version:
+          type: integer
+          format: int64
+          minimum: 0
+        sourceId:
+          type: string
+          format: uuid
+        targetId:
+          type: string
+          format: uuid
+        sourceName:
+          type: string
+    PersonRelationsPage:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonRelation'
+        nextCursor:
+          type: string
+          format: uuid
