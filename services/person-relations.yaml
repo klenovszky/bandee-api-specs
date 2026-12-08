@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.3.0
+  version: 1.4.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -76,7 +76,10 @@ paths:
               $ref: '#/components/schemas/UpdatePersonRelation'
       description: Caller-owned directed classification, atomic optimistic version
         check. Explicit null clears a rating. Contact is classification only. Confirmation
-        is server-owned. Reject unknown properties. No AI or worker writes.
+        is server-owned and derived from matching reciprocal type and ex values. Confirmed
+        types may be removed by their author. Saving reevaluates reciprocity atomically;
+        a reciprocal confirmation change also increments the opposite relation version.
+        Reject unknown properties. No AI or worker writes.
   /api/people/{targetId}/relations:
     parameters:
     - *id001
@@ -210,6 +213,7 @@ components:
         confirmed:
           type: boolean
           readOnly: true
+          description: True exactly when the other person has saved the same relationship type and ex value in the opposite direction. Either author may remove their own selection.
     PersonRelation:
       type: object
       additionalProperties: false
@@ -221,12 +225,20 @@ components:
       - sexualAttraction
       - contact
       - types
+      - reciprocalTypes
       - tags
       - version
       - sourceId
       - targetId
       - sourceName
       properties:
+        reciprocalTypes:
+          type: array
+          readOnly: true
+          maxItems: 6
+          description: Current saved selections in the opposite direction, including when this direction is still empty. Used only to preview mutual confirmation; save always reevaluates against current server state. This metadata is not part of the author's classification version.
+          items:
+            $ref: '#/components/schemas/RelationTypeInput'
         sympathy:
           type: integer
           minimum: 1
