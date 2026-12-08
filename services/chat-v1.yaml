@@ -1603,6 +1603,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        reactions:
+          type: array
+          items:
+            $ref: './message-reactions.yaml#/components/schemas/MessageReaction'
         id:
           type: string
           format: uuid

@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Message reactions
+  version: 0.0.1-SNAPSHOT
+paths:
+  /api/chat/conversations/{conversationId}/messages/{messageId}/reaction:
+    put:
+      tags: [ChatConversations]
+      operationId: setMessageReaction
+      summary: Replace or remove the current account's reaction to an owned message
+      description: Only visible completed stored messages are eligible. An empty emoji removes the reaction. No AI execution or accounting changes occur.
+      security:
+        - browserSession: []
+      parameters:
+        - {name: conversationId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: messageId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: X-CSRF-TOKEN, in: header, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateMessageReaction'}
+      responses:
+        '204': {description: Reaction updated}
+        '400': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '401': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '403': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '404': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '409': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '429': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '500': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+  /api/shared/conversations/{conversationId}/messages/{messageId}/reaction:
+    put:
+      tags: [SharedChat]
+      operationId: setSharedMessageReaction
+      summary: Replace or remove the current account's shared message reaction
+      description: >-
+        One durable reaction per account and message. Only active members may react to
+        visible completed messages within their history boundary. Personal hiding is respected.
+        An empty emoji removes the reaction. Shared readers receive grouped counts and their
+        own selection, without reactor identities. A change invalidates the room feed using
+        the original message visibility boundary, without creating unread messages,
+        changing AI context or restarting generation. Retries reuse clientOperationId.
+      security:
+        - browserSession: []
+      parameters:
+        - {name: conversationId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: messageId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: X-CSRF-TOKEN, in: header, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateMessageReaction'}
+      responses:
+        '204': {description: Reaction updated}
+        '400': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '401': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '403': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '404': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '409': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '429': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '500': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+        '503': {$ref: './shared-chat.yaml#/components/responses/Failure'}
+components:
+  securitySchemes:
+    browserSession: {type: apiKey, in: cookie, name: BANDEE_SESSION}
+  schemas:
+    UpdateMessageReaction:
+      type: object
+      additionalProperties: false
+      required: [clientOperationId, emoji]
+      properties:
+        clientOperationId: {type: string, format: uuid}
+        emoji:
+          type: string
+          maxLength: 64
+          description: A single supported catalog emoji, or the empty string to remove the reaction.
+    MessageReaction:
+      type: object
+      additionalProperties: false
+      required: [emoji, count, own]
+      properties:
+        emoji: {type: string, minLength: 1, maxLength: 64}
+        count: {type: integer, minimum: 1}
+        own: {type: boolean}
