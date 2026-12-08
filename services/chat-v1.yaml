@@ -1602,11 +1602,12 @@ components:
           type: string
           enum:
             - CHAT
+            - CHAT_OPENING
             - VOICE_REVIEW
             - FIRST_TITLE
           default: CHAT
           description: >-
-            Immutable execution purpose. Auxiliary work has no chat message IDs and is never retryable via
+            Immutable execution purpose. CHAT_OPENING has only an assistant message ID. Auxiliary work has no chat message IDs and is never retryable via
             retryOf.
         interrupted:
           type: boolean
@@ -1834,7 +1835,7 @@ components:
         All amounts use nine-decimal USD strings. A balance snapshot is not a reservation or a guarantee that
         another call fits.
     CreateRequest:
-      description: Create a request in an owned conversation using the accepted text and conversation history.
+      description: Create a normal turn or one paid AI opening question in a new empty owned private conversation. Opening requests use the same budget, slot, stream and cancellation lifecycle, create no user message, and publish only a validated unique question. No automatic retry.
       oneOf:
         - $ref: '#/components/schemas/CreateNewTurn'
         - $ref: '#/components/schemas/RetryTurn'
@@ -1965,6 +1966,16 @@ components:
         - requestId
         - sequence
         - status
+    CreateOpeningQuestion:
+      type: object
+      additionalProperties: false
+      required: [clientRequestId, responseLanguage, openingQuestion]
+      properties:
+        clientRequestId: { type: string, format: uuid }
+        responseLanguage: { $ref: '#/components/schemas/ResponseLanguage' }
+        openingQuestion:
+          type: boolean
+          description: Must be true. Content, retryOf and inputAnalysisId are forbidden. Accepted at most once per empty private conversation; replay with the same idempotency key is safe. Opening question hashes remain account-owned to prevent exact repeats across new conversations.
     CreateNewTurn:
       type: object
       additionalProperties: false
