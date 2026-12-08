@@ -1427,6 +1427,52 @@ paths:
                 $ref: '#/components/schemas/Problem'
       security:
         - browserSession: []
+  /api/chat/conversations/{conversationId}/messages/{messageId}:
+    delete:
+      operationId: hideMessage
+      tags: [ChatConversations]
+      summary: Hide a completed Bandee message from an owned private conversation
+      description: >-
+        Idempotent durable personal visibility. Does not remove retained content from
+        AI context or affect request execution, accounting or cost protection.
+        The authenticated account must own both the conversation and the message.
+      security:
+        - browserSession: []
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: messageId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: {type: string}
+      responses:
+        '204': {description: Hidden only for the caller}
+        '400':
+          description: Invalid message state
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '404':
+          description: Message not found
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Problem'}
 components:
   securitySchemes:
     browserSession:

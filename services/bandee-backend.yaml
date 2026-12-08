@@ -65,6 +65,8 @@ paths:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1messages
   /api/shared/conversations/{conversationId}/messages/{messageId}:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1messages~1{messageId}
+  /api/shared/conversations/{conversationId}/messages/{messageId}/hide:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1messages~1{messageId}~1hide
   /api/shared/conversations/{conversationId}/generations/{generationId}/stop:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1generations~1{generationId}~1stop
   /api/shared/events:
@@ -210,6 +212,8 @@ paths:
     $ref: ./chat-v1.yaml#/paths/~1api~1chat~1conversations~1{conversationId}
   /api/chat/conversations/{conversationId}/messages:
     $ref: ./chat-v1.yaml#/paths/~1api~1chat~1conversations~1{conversationId}~1messages
+  /api/chat/conversations/{conversationId}/messages/{messageId}:
+    $ref: ./chat-v1.yaml#/paths/~1api~1chat~1conversations~1{conversationId}~1messages~1{messageId}
   /api/chat/conversations/{conversationId}/input-analyses:
     $ref: ./chat-v1.yaml#/paths/~1api~1chat~1conversations~1{conversationId}~1input-analyses
   /api/chat/conversations/{conversationId}/input-analyses/discard:

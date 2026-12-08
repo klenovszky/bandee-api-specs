@@ -1113,6 +1113,48 @@ paths:
           $ref: "#/components/responses/Failure"
         "500":
           $ref: "#/components/responses/Failure"
+  /api/shared/conversations/{conversationId}/messages/{messageId}/hide:
+    post:
+      tags: [SharedChat]
+      operationId: hideSharedMessage
+      summary: Hide a completed incoming message only for the current account
+      description: >-
+        Durable personal visibility, including across devices and membership epochs.
+        Excludes the message from personal lists, unread counts, previews and quoted previews.
+        Does not delete shared content, change other readers, stop generation, release costs
+        or remove content from the common AI context. History sharing never restores it.
+        Only a currently accessible completed incoming human or Bandee message is eligible.
+      security:
+        - browserSession: []
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: messageId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SharedCommand'
+      responses:
+        '204': {description: Hidden only for the caller}
+        '400': {$ref: '#/components/responses/Failure'}
+        '401': {$ref: '#/components/responses/Failure'}
+        '403': {$ref: '#/components/responses/Failure'}
+        '404': {$ref: '#/components/responses/Failure'}
+        '409': {$ref: '#/components/responses/Failure'}
+        '429': {$ref: '#/components/responses/Failure'}
+        '500': {$ref: '#/components/responses/Failure'}
+        '503': {$ref: '#/components/responses/Failure'}
 components:
   securitySchemes:
     browserSession:
