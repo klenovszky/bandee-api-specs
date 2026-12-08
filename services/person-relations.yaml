@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.2.0
+  version: 1.3.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -286,7 +286,10 @@ components:
       type: object
       required:
       - items
+      - counts
       properties:
+        counts:
+          $ref: '#/components/schemas/PersonRelationCounts'
         items:
           type: array
           items:
@@ -294,3 +297,71 @@ components:
         nextCursor:
           type: string
           format: uuid
+    PersonRelationCounts:
+      type: object
+      additionalProperties: false
+      description: Counts of all visible active users' current saved classifications of the target, independent of pagination. Null ratings do not contribute. Each source contributes at most once to each value or relationship type. Array positions follow the rating values, starting at 1; contact positions are BLOCKED, NEUTRAL, FAVORITE.
+      required:
+      - sympathy
+      - trust
+      - closeness
+      - romanticAttraction
+      - sexualAttraction
+      - contact
+      - types
+      properties:
+        sympathy:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items:
+            type: integer
+            format: int64
+            minimum: 0
+        trust:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items:
+            type: integer
+            format: int64
+            minimum: 0
+        closeness:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items:
+            type: integer
+            format: int64
+            minimum: 0
+        romanticAttraction:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items:
+            type: integer
+            format: int64
+            minimum: 0
+        sexualAttraction:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items:
+            type: integer
+            format: int64
+            minimum: 0
+        contact:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items:
+            type: integer
+            format: int64
+            minimum: 0
+        types:
+          type: object
+          description: Counts keyed by the six supported relationship type codes. Missing keys mean zero.
+          additionalProperties:
+            type: integer
+            format: int64
+            minimum: 0
