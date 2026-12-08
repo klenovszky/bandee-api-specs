@@ -1970,10 +1970,14 @@ components:
     CreateOpeningQuestion:
       type: object
       additionalProperties: false
-      required: [clientRequestId, responseLanguage, openingQuestion]
+      required: [clientRequestId, openingQuestion]
       properties:
         clientRequestId: { type: string, format: uuid }
-        responseLanguage: { $ref: '#/components/schemas/ResponseLanguage' }
+        responseLanguage:
+          allOf:
+            - $ref: '#/components/schemas/ResponseLanguage'
+          default: hu
+          description: Omission normalizes to hu; explicit null is invalid, matching ordinary chat requests.
         openingQuestion:
           type: boolean
           description: Must be true. Content, retryOf and inputAnalysisId are forbidden. Accepted at most once per empty private conversation; replay with the same idempotency key is safe. Opening question hashes remain account-owned to prevent exact repeats across new conversations.
