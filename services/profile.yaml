@@ -11,7 +11,7 @@ paths:
       summary: Check a proposed name for the current account without saving it
       description: >-
         Requires an active authenticated account and CSRF. Applies the same trimmed,
-        2 to 80 Unicode code point and case-insensitive duplicate rules as name updates.
+        2 to 30 Unicode code point and case-insensitive duplicate rules as name updates.
         Returns only availability, never another account identity. Does not reserve
         or save the name, change a profile, or renew guest activity. No caching.
         Availability is advisory; saving rechecks under the existing name lock.
@@ -52,7 +52,7 @@ paths:
       operationId: updateProfileName
       summary: Set the current account display name
       description: >-
-        Trims outer whitespace. Names contain 2 to 80 Unicode code points and no control
+        Trims outer whitespace. Names contain 2 to 30 Unicode code points and no control
         characters. Case-insensitive duplicate names of other active accounts
         are rejected with PROFILE_NAME_TAKEN. Existing accounts are never renamed automatically.
         Updates neither identities, credentials nor budgets. Google login does not overwrite custom names.
@@ -148,7 +148,7 @@ components:
       additionalProperties: false
       required: [displayName]
       properties:
-        displayName: { type: string, minLength: 2, maxLength: 160 }
+        displayName: { type: string, minLength: 2, maxLength: 60, description: "At most 30 Unicode code points after trimming; 60 UTF-16 code units accommodate supplementary characters." }
     UpdateProfilePicture:
       type: object
       additionalProperties: false
