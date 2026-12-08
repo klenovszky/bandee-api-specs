@@ -1839,6 +1839,7 @@ components:
       oneOf:
         - $ref: '#/components/schemas/CreateNewTurn'
         - $ref: '#/components/schemas/RetryTurn'
+        - $ref: '#/components/schemas/CreateOpeningQuestion'
     PublicStreamEvent:
       description: >-
         SSE event name equals type. JSON data uses this envelope; sequence increases within one connection and

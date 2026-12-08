@@ -333,6 +333,8 @@ components:
       $ref: ./chat-v1.yaml#/components/schemas/PublicDeltaEvent
     PublicTerminalEvent:
       $ref: ./chat-v1.yaml#/components/schemas/PublicTerminalEvent
+    CreateOpeningQuestion:
+      $ref: ./chat-v1.yaml#/components/schemas/CreateOpeningQuestion
     CreateNewTurn:
       $ref: ./chat-v1.yaml#/components/schemas/CreateNewTurn
     RetryTurn:
