@@ -54,7 +54,7 @@ paths:
       description: >-
         Trims outer whitespace. Names contain 2 to 30 Unicode code points and no control
         characters. Case-insensitive duplicate names of other active accounts
-        are rejected with PROFILE_NAME_TAKEN. Existing accounts are never renamed automatically.
+        are rejected with PROFILE_NAME_TAKEN. Existing longer names are shortened to 30 code points during migration; custom name collisions receive a numeric suffix.
         Updates neither identities, credentials nor budgets. Google login does not overwrite custom names.
       parameters:
         - $ref: '#/components/parameters/Csrf'
