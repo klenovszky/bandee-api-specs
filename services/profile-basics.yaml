@@ -88,6 +88,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        notesAvailable:
+          type: boolean
+          readOnly: true
+          description: Free availability metadata only. True when collected notes can be opened; never includes their content or grants paid access.
         gender: { $ref: '#/components/schemas/ProfileGender' }
         birthDate: { type: string, format: date }
         lastActiveAt:

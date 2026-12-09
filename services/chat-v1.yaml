@@ -1809,6 +1809,9 @@ components:
       type: object
       additionalProperties: false
       properties:
+        bandeenarMode:
+          type: boolean
+          description: When true, this deprecated endpoint provides technical AI availability only. USD limits and availableUsd are inapplicable to admission; use the Bandeenar wallet. Historical spentUsd remains provider usage. canGenerate never checks a USD or Bandeenar financial balance.
         hasEstimatedCharges:
           type: boolean
           default: false
