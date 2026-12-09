@@ -1,0 +1,589 @@
+openapi: 3.0.3
+info:
+  title: Bandee Bandeenar
+  version: 1.0.0
+  description: Virtual integer wallet, immutable ledger and account-wide usage. Separate
+    from provider USD accounting. No purchase integration.
+security:
+- browserSession: []
+paths:
+  /api/bandeenar/wallet:
+    get:
+      tags:
+      - Bandeenar
+      operationId: getOwnBandeenarWallet
+      description: Own financial subject only. Signed decimal integer, never a monthly
+        limit.
+      parameters: []
+      responses:
+        '200':
+          description: Success; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarWallet'
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: &id001
+            application/json:
+              schema:
+                $ref: ./chat-v1.yaml#/components/schemas/Problem
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+  /api/bandeenar/entries:
+    get:
+      tags:
+      - Bandeenar
+      operationId: getOwnBandeenarEntries
+      description: Own entries ordered by descending sequence. before is exclusive
+        and stable across concurrent entries.
+      parameters:
+      - &id004
+        name: before
+        in: query
+        required: false
+        schema: &id007
+          type: integer
+          format: int64
+          minimum: 0
+      - &id005
+        name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 30
+      responses:
+        '200':
+          description: Success; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarEntries'
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+  /api/bandeenar/tariff:
+    get:
+      tags:
+      - Bandeenar
+      operationId: getBandeenarTariff
+      description: Server-authoritative catalogue. Disabled future features are not
+        available for purchase.
+      parameters: []
+      responses:
+        '200':
+          description: Success; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarTariff'
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+  /api/bandeenar/navigation:
+    get:
+      tags:
+      - Bandeenar
+      operationId: getBandeenarNavigation
+      description: Account-wide current chat and revision; reading never renews activity.
+      parameters: []
+      responses:
+        '200':
+          description: Success; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarNavigation'
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+    put:
+      tags:
+      - Bandeenar
+      operationId: navigateBandeenar
+      description: CAS navigation, shared across devices. A missing target explicitly
+        closes chat access; target kind and ID must be supplied together. Free navigation,
+        never opens a paid period. Same key and payload replays its original result;
+        stale clients retain drafts and refresh without automatic paid retry.
+      parameters:
+      - &id002
+        name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema: &id009
+          type: string
+      responses:
+        '200':
+          description: Success; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarNavigation'
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BandeenarNavigate'
+  /api/bandeenar/activity:
+    post:
+      tags:
+      - Bandeenar
+      operationId: reportBandeenarInterest
+      description: Client-reported conscious interest only. Never proves payment,
+        success or acceptance. No text, prices, target, timestamps or arbitrary metadata
+        accepted. Background polls and automatic prefetch must not emit.
+      parameters:
+      - *id002
+      responses:
+        '204':
+          description: Success; Cache-Control no-store
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BandeenarActivity'
+  /api/admin/users/{userId}/bandeenar/wallet:
+    get:
+      tags:
+      - BandeenarAdmin
+      operationId: getAdminBandeenarWallet
+      description: Configured owner only, including own and owner wallets.
+      parameters:
+      - &id003
+        name: userId
+        in: path
+        required: true
+        schema: &id006
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarWallet'
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+    put:
+      tags:
+      - BandeenarAdmin
+      operationId: adjustBandeenarWallet
+      description: Owner only. Target balance with expected wallet revision, reason
+        and idempotent operation ID. Immutable compensating entry, never rewrites
+        history. No-op receipts are idempotent. Stale revision rejects rather than
+        overwriting concurrent consumption.
+      parameters:
+      - *id003
+      - *id002
+      responses:
+        '200':
+          description: Success; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarWallet'
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BandeenarAdjustment'
+  /api/admin/users/{userId}/bandeenar/entries:
+    get:
+      tags:
+      - BandeenarAdmin
+      operationId: getAdminBandeenarEntries
+      description: Owner only; paginated financial history of the selected user.
+      parameters:
+      - *id003
+      - *id004
+      - *id005
+      responses:
+        '200':
+          description: Success; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarEntries'
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+  /api/people/{userId}/personal-profile/access:
+    post:
+      tags:
+      - Bandeenar
+      operationId: openBandeenarNotes
+      description: 'Conscious opening of another active user collected notes: fixed
+        PROFILE_VIEW fee. Own notes and public basics are free. Tabs, pagination,
+        refresh and note change events reuse this access without another charge; no
+        charge on GET/prefetch. Initiator pays, owner exempt. Other note reads require
+        current subject access.'
+      parameters:
+      - *id003
+      - *id002
+      responses:
+        '200':
+          description: Success; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarNotesReceipt'
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BandeenarNotesAccess'
+    delete:
+      tags:
+      - Bandeenar
+      operationId: closeBandeenarNotes
+      description: Free close of the matching current notes access. A delayed close
+        cannot revoke a newer period.
+      parameters:
+      - *id003
+      - *id002
+      - name: periodId
+        in: query
+        required: true
+        schema: *id006
+      responses:
+        '204':
+          description: Success; Cache-Control no-store
+        '400':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '401':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '403':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '404':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '409':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+        '503':
+          description: Safe authenticated application problem; no-store
+          content: *id001
+components:
+  securitySchemes:
+    browserSession:
+      type: apiKey
+      in: cookie
+      name: BANDEE_SESSION
+  schemas:
+    BandeenarWallet:
+      type: object
+      additionalProperties: false
+      required:
+      - balance
+      - revision
+      - ownerExempt
+      - chargingEnabled
+      properties:
+        balance: &id008
+          type: string
+          pattern: ^-?(0|[1-9][0-9]{0,23})$
+        revision: *id007
+        ownerExempt:
+          type: boolean
+        chargingEnabled:
+          type: boolean
+    BandeenarEntry:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - sequence
+      - delta
+      - kind
+      - createdAt
+      properties:
+        id: *id006
+        sequence: *id007
+        delta: *id008
+        kind: *id009
+        feature: *id009
+        createdAt:
+          type: string
+          format: date-time
+        originalEntryId: *id006
+        reason:
+          type: string
+          maxLength: 512
+    BandeenarEntries:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BandeenarEntry'
+        nextBefore: *id007
+    BandeenarFee:
+      type: object
+      additionalProperties: false
+      required:
+      - feature
+      - fee
+      - enabled
+      properties:
+        feature: *id009
+        fee: *id008
+        enabled:
+          type: boolean
+    BandeenarTariff:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      - features
+      properties:
+        version: *id009
+        features:
+          type: array
+          items:
+            $ref: '#/components/schemas/BandeenarFee'
+    BandeenarNavigation:
+      type: object
+      additionalProperties: false
+      required:
+      - revision
+      - chatContinues
+      properties:
+        revision: *id007
+        targetKind:
+          type: string
+          enum:
+          - PRIVATE
+          - SHARED
+        targetId: *id006
+        chatContinues:
+          type: boolean
+    BandeenarNavigate:
+      type: object
+      additionalProperties: false
+      required:
+      - clientOperationId
+      - expectedRevision
+      properties:
+        clientOperationId: *id006
+        expectedRevision: *id007
+        targetKind:
+          type: string
+          enum:
+          - PRIVATE
+          - SHARED
+        targetId: *id006
+    BandeenarAdjustment:
+      type: object
+      additionalProperties: false
+      required:
+      - clientOperationId
+      - expectedRevision
+      - balance
+      - reason
+      properties:
+        clientOperationId: *id006
+        expectedRevision: *id007
+        balance: *id008
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 512
+    BandeenarActivity:
+      type: object
+      additionalProperties: false
+      required:
+      - clientEventId
+      - feature
+      properties:
+        clientEventId: *id006
+        feature:
+          type: string
+          pattern: ^[A-Z_]{1,64}$
+    BandeenarNotesAccess:
+      type: object
+      additionalProperties: false
+      required:
+      - clientOperationId
+      properties:
+        clientOperationId: *id006
+    BandeenarNotesReceipt:
+      type: object
+      additionalProperties: false
+      required:
+      - periodId
+      properties:
+        periodId: *id006

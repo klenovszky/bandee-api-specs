@@ -1563,6 +1563,10 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        navigationRevision:
+          type: integer
+          format: int64
+          minimum: 0
         clientOperationId:
           type: "string"
           format: "uuid"
@@ -1595,6 +1599,10 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        navigationRevision:
+          type: integer
+          format: int64
+          minimum: 0
         clientOperationId:
           type: "string"
           format: "uuid"

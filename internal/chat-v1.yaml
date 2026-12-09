@@ -621,6 +621,14 @@ components:
       type: object
       additionalProperties: false
       properties:
+        executionLane:
+          type: string
+          enum:
+          - INTERACTIVE
+          - BACKGROUND
+          default: INTERACTIVE
+          description: Chosen only by the authenticated backend. The dispatch lane must match
+            the one-time prepared plan. Background cannot consume reserved interactive capacity.
         responseLanguage:
           $ref: ../services/chat-v1.yaml#/components/schemas/ResponseLanguage
         requestId:
@@ -713,6 +721,14 @@ components:
       type: object
       additionalProperties: false
       properties:
+        executionLane:
+          type: string
+          enum:
+          - INTERACTIVE
+          - BACKGROUND
+          default: INTERACTIVE
+          description: Chosen only by the authenticated backend. The dispatch lane must match
+            the one-time prepared plan. Background cannot consume reserved interactive capacity.
         dispatchToken:
           type: string
           format: uuid

@@ -153,6 +153,9 @@ components:
       - tags
       - version
       properties:
+        clientOperationId:
+          type: string
+          format: uuid
         sympathy:
           type: integer
           minimum: 1
