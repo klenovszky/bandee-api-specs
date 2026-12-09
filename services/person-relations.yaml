@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.7.0
+  version: 1.8.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -83,8 +83,8 @@ paths:
         is server-owned and derived from matching reciprocal type and ex values. Confirmed
         types may be removed by their author. Saving reevaluates reciprocity atomically;
         a reciprocal confirmation change also increments the opposite relation version.
-        Each source may select at most three current PARTNER relationships (ex=false),
-        including unilateral selections. Adding a fourth returns 400 INVALID_INPUT
+        Each source may select at most one current PARTNER relationship (ex=false),
+        including unilateral selections. Adding a second returns 400 INVALID_INPUT
         before charging or writing. The limit is checked atomically across concurrent
         writes to different targets. Removing a selection and editing unrelated fields
         remain allowed, including for legacy sources already above the limit.
@@ -101,7 +101,8 @@ paths:
       - browserSession: []
       description: >-
         Minimal identities of all currently visible, mutually selected PARTNER relationships
-        of the target, with ex=false in both directions. Multiple partners are allowed.
+        of the target, with ex=false in both directions. New outgoing selections are limited
+        to one; existing legacy multiple partner selections remain readable.
         One-sided or former partner selections never appear here. No other classifications,
         chat previews or account details are returned. Cursor pagination is ordered by UUID;
         clients sort the complete list by display name. Requires active caller and target.
@@ -312,7 +313,7 @@ components:
           description: >-
             Present on the caller's own GET/PUT relation response. Total current outgoing
             PARTNER selections with ex=false across all targets, including unilateral
-            selections; maximum three for new additions. Existing legacy selections are
+            selections; maximum one for new additions. Existing legacy selections are
             preserved. Former PARTNER selections do not count. This account-wide UI
             metadata is not part of this relation's optimistic version or AI context.
         reciprocalTypes:
