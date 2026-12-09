@@ -22,6 +22,8 @@ paths:
     $ref: ./bandeenar.yaml#/paths/~1api~1people~1{userId}~1personal-profile~1access
   /api/people/{targetId}/relations/mine:
     $ref: ./person-relations.yaml#/paths/~1api~1people~1{targetId}~1relations~1mine
+  /api/people/{targetId}/relations/partners:
+    $ref: ./person-relations.yaml#/paths/~1api~1people~1{targetId}~1relations~1partners
   /api/people/{targetId}/relations:
     $ref: ./person-relations.yaml#/paths/~1api~1people~1{targetId}~1relations
   /api/chat/conversations/{conversationId}/messages/{messageId}/reaction:
