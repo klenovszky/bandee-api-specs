@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.6.0
+  version: 1.7.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -75,7 +75,10 @@ paths:
             schema:
               $ref: '#/components/schemas/UpdatePersonRelation'
       description: Caller-owned directed classification, atomic optimistic version
-        check. Explicit null clears a rating. Contact is classification only. Confirmation
+        check. Explicit null clears a rating. Contact is a single caller-selected classification: BLOCKED, FAVORITE or MATCH
+        in the current UI, with legacy NEUTRAL retained. MATCH is a manual unilateral
+        label and never implies mutual sympathy or a confirmed PARTNER relationship.
+        Selecting the current contact again clears it to null. Confirmation
         is server-owned and derived from matching reciprocal type and ex values. Confirmed
         types may be removed by their author. Saving reevaluates reciprocity atomically;
         a reciprocal confirmation change also increments the opposite relation version.
@@ -252,6 +255,7 @@ components:
           - BLOCKED
           - NEUTRAL
           - FAVORITE
+          - MATCH
           nullable: true
         types:
           type: array
@@ -348,6 +352,7 @@ components:
           - BLOCKED
           - NEUTRAL
           - FAVORITE
+          - MATCH
           nullable: true
         types:
           type: array
@@ -390,7 +395,7 @@ components:
     PersonRelationCounts:
       type: object
       additionalProperties: false
-      description: Counts of all visible active users' current saved classifications of the target, independent of pagination. Null ratings do not contribute. Each source contributes at most once to each value or relationship type. Array positions follow the rating values, starting at 1; contact positions are BLOCKED, NEUTRAL, FAVORITE.
+      description: Counts of all visible active users' current saved classifications of the target, independent of pagination. Null ratings do not contribute. Each source contributes at most once to each value or relationship type. Array positions follow the rating values, starting at 1; contact positions are BLOCKED, NEUTRAL, FAVORITE, MATCH. The first three positions retain their existing meaning.
       required:
       - sympathy
       - trust
@@ -442,8 +447,8 @@ components:
             minimum: 0
         contact:
           type: array
-          minItems: 3
-          maxItems: 3
+          minItems: 4
+          maxItems: 4
           items:
             type: integer
             format: int64
