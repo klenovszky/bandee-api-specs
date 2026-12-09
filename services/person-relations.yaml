@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.8.0
+  version: 1.9.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -178,6 +178,13 @@ components:
         picture:
           type: string
           description: The same explicitly selected public profile picture as the people directory, with its normal fallback. Never unshared provider claims.
+    SelectedPartner:
+      type: object
+      additionalProperties: false
+      required: [id, displayName]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
     ConfirmedPartnersPage:
       type: object
       additionalProperties: false
@@ -306,6 +313,17 @@ components:
       - targetId
       - sourceName
       properties:
+        selectedPartner:
+          readOnly: true
+          allOf:
+          - $ref: '#/components/schemas/SelectedPartner'
+          description: >-
+            Only on the caller's own GET/PUT relation response. The visible target of
+            their current outgoing PARTNER selection, including unilateral selections.
+            Omitted when none is visible. Legacy multiple selections use the first
+            visible target in UUID order. Used to explain an occupied partner slot;
+            never included in public classification lists or AI context, and not part
+            of this relation's optimistic version.
         partnerSelectionCount:
           type: integer
           minimum: 0
