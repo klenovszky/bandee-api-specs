@@ -49,6 +49,8 @@ paths:
     $ref: ./personal-profile.yaml#/paths/~1api~1people~1{userId}~1personal-profile~1changes
   /api/profile/personal/information/{informationId}:
     $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1information~1{informationId}
+  /api/profile/personal/categories/{categoryId}:
+    $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1categories~1{categoryId}
   /api/profile/personal/learning:
     $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1learning
   /api/chat/conversations/cleanup:
