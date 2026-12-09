@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.4.0
+  version: 1.5.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -80,6 +80,41 @@ paths:
         types may be removed by their author. Saving reevaluates reciprocity atomically;
         a reciprocal confirmation change also increments the opposite relation version.
         Reject unknown properties. No AI or worker writes.
+  /api/people/{targetId}/relations/partners:
+    parameters:
+    - *id001
+    get:
+      tags: [PersonRelations]
+      operationId: listConfirmedPartners
+      security:
+      - browserSession: []
+      description: >-
+        Minimal identities of all currently visible, mutually selected PARTNER relationships
+        of the target, with ex=false in both directions. Multiple partners are allowed.
+        One-sided or former partner selections never appear here. No other classifications,
+        chat previews or account details are returned. Cursor pagination is ordered by UUID;
+        clients sort the complete list by display name. Requires active caller and target.
+      parameters:
+      - name: cursor
+        in: query
+        schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: A page of confirmed partners. Cache-Control no-store.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfirmedPartnersPage'
+        '400':
+          $ref: ./people.yaml#/components/responses/Failure
+        '401':
+          $ref: ./people.yaml#/components/responses/Failure
+        '403':
+          $ref: ./people.yaml#/components/responses/Failure
+        '404':
+          $ref: ./people.yaml#/components/responses/Failure
+        '500':
+          $ref: ./people.yaml#/components/responses/Failure
   /api/people/{targetId}/relations:
     parameters:
     - *id001
@@ -121,6 +156,29 @@ components:
       in: cookie
       name: BANDEE_SESSION
   schemas:
+    ConfirmedPartner:
+      type: object
+      additionalProperties: false
+      required: [id, displayName, picture]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        picture:
+          type: string
+          description: The same explicitly selected public profile picture as the people directory, with its normal fallback. Never unshared provider claims.
+    ConfirmedPartnersPage:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 25
+          items:
+            $ref: '#/components/schemas/ConfirmedPartner'
+        nextCursor:
+          type: string
+          format: uuid
     RelationTypeInput:
       type: object
       additionalProperties: false
