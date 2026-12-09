@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.5.0
+  version: 1.6.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -79,7 +79,14 @@ paths:
         is server-owned and derived from matching reciprocal type and ex values. Confirmed
         types may be removed by their author. Saving reevaluates reciprocity atomically;
         a reciprocal confirmation change also increments the opposite relation version.
-        Reject unknown properties. No AI or worker writes.
+        Each source may select at most three current PARTNER relationships (ex=false),
+        including unilateral selections. Adding a fourth returns 400 INVALID_INPUT
+        before charging or writing. The limit is checked atomically across concurrent
+        writes to different targets. Removing a selection and editing unrelated fields
+        remain allowed, including for legacy sources already above the limit.
+        Existing selections are not deleted automatically. Incoming unilateral selections
+        do not consume the target's own selection allowance. Reject unknown properties.
+        No AI or worker writes.
   /api/people/{targetId}/relations/partners:
     parameters:
     - *id001
@@ -293,6 +300,16 @@ components:
       - targetId
       - sourceName
       properties:
+        partnerSelectionCount:
+          type: integer
+          minimum: 0
+          readOnly: true
+          description: >-
+            Present on the caller's own GET/PUT relation response. Total current outgoing
+            PARTNER selections with ex=false across all targets, including unilateral
+            selections; maximum three for new additions. Existing legacy selections are
+            preserved. Former PARTNER selections do not count. This account-wide UI
+            metadata is not part of this relation's optimistic version or AI context.
         reciprocalTypes:
           type: array
           readOnly: true
