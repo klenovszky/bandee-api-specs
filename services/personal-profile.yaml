@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Personal Profile
-  version: 2.0.0
+  version: 2.1.0
   description: Published self-reported information, visible only to active authenticated accounts.
 paths:
   /api/people/{userId}/personal-profile/changes:
@@ -52,6 +52,18 @@ paths:
         - { name: informationId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '204': { description: Removed and learning topic protected }
+  /api/profile/personal/categories/{categoryId}:
+    delete:
+      tags: [PersonalProfile]
+      operationId: deletePersonalCategory
+      description: Deletes the owned category and all its information and summaries atomically, preserving deleted-topic protection and invalidating pending work. Requires the current profile control version. Never invokes AI.
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+        - { name: categoryId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: version, in: query, required: true, schema: { type: integer, format: int64, minimum: 0 } }
+      responses:
+        '204': { description: Category removed }
+        '409': { description: Profile changed; refresh before deletion }
   /api/profile/personal/learning:
     put:
       tags: [PersonalProfile]
@@ -90,6 +102,9 @@ components:
         id: { type: string, format: uuid }
         label: { $ref: '#/components/schemas/ProfileLocalizedText' }
         description: { type: string, minLength: 1, maxLength: 1000 }
+        summary:
+          description: Optional stored category summary in supported languages. Read-only and invalidated when its source information changes.
+          allOf: [{ $ref: '#/components/schemas/ProfileLocalizedText' }]
     PersonalInformation:
       type: object
       additionalProperties: false
