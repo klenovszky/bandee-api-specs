@@ -365,8 +365,9 @@ paths:
         PROFILE_VIEW fee. Own notes and public basics are free. Tabs, pagination,
         refresh and note change events reuse this access without another charge; no
         charge on GET/prefetch. Initiator pays, owner exempt. Other note reads require
-        current subject access. The UI must ask for confirmation of the displayed
-        fee before submitting confirmation=true. Availability probing is not required.'
+        current subject access. Selecting the notes destination starts paid access
+        directly without a confirmation dialog. Opening by prefetch or hover is
+        forbidden. Availability probing is not required.'
       parameters:
       - *id003
       - *id002
@@ -579,13 +580,8 @@ components:
       additionalProperties: false
       required:
       - clientOperationId
-      - confirmation
       properties:
         clientOperationId: *id006
-        confirmation:
-          type: boolean
-          description: Must be true after the user confirms the displayed fee. Opening
-            by prefetch or hover is forbidden.
     BandeenarNotesReceipt:
       type: object
       additionalProperties: false
