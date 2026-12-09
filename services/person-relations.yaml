@@ -74,7 +74,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UpdatePersonRelation'
-      description: Caller-owned directed classification, atomic optimistic version
+      description: >-
+        Caller-owned directed classification, atomic optimistic version
         check. Explicit null clears a rating. Contact is a single caller-selected classification: BLOCKED, FAVORITE or MATCH
         in the current UI, with legacy NEUTRAL retained. MATCH is a manual unilateral
         label and never implies mutual sympathy or a confirmed PARTNER relationship.
