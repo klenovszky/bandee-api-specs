@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.12.0
+  version: 1.13.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -99,8 +99,51 @@ paths:
         directed at someone who already has a confirmed current partner is rejected with
         400 INVALID_INPUT before charging or writing. Partner mutations are serialized
         with confirmation cleanup so concurrent requests cannot restore a removed selection.
-        Reject unknown properties.
+        CONNECTION denotes an application connection, independently of the real-life PARTNER.
+        Multiple current CONNECTION selections and confirmations are allowed. Confirming or
+        withdrawing a CONNECTION never clears other selections and never changes PARTNER.
+        Its confirmed flag uses the same reciprocal current type/ex matching and relation
+        version invalidation as other types. Reject unknown properties.
         No AI or worker writes.
+  /api/people/{targetId}/relations/connections:
+    parameters:
+    - *id001
+    get:
+      tags: [PersonRelations]
+      operationId: listPersonConnections
+      security:
+      - browserSession: []
+      description: >-
+        Current application CONNECTION identities, independent of real-life PARTNER.
+        For the caller's own target, returns the union of incoming and outgoing current
+        selections, including pending selections. For every other target, returns only
+        mutual current selections. selected means the target selected this person;
+        confirmed means both selected each other. No former selections or inactive,
+        deleted, blocked or expired identities. Uses explicitly selected public pictures
+        with the normal directory fallback, never unshared provider claims. Cursor pages
+        are ordered by UUID; clients sort the complete list by display name. Requires
+        an active caller and target. No chat previews or private account data.
+      parameters:
+      - name: cursor
+        in: query
+        schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: A page of connections. Cache-Control no-store.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonConnectionsPage'
+        '400':
+          $ref: ./people.yaml#/components/responses/Failure
+        '401':
+          $ref: ./people.yaml#/components/responses/Failure
+        '403':
+          $ref: ./people.yaml#/components/responses/Failure
+        '404':
+          $ref: ./people.yaml#/components/responses/Failure
+        '500':
+          $ref: ./people.yaml#/components/responses/Failure
   /api/people/{targetId}/relations/partners:
     parameters:
     - *id001
@@ -178,6 +221,33 @@ components:
       in: cookie
       name: BANDEE_SESSION
   schemas:
+    PersonConnection:
+      type: object
+      additionalProperties: false
+      required: [id, displayName, picture, selected, confirmed]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        picture:
+          type: string
+          description: The explicitly selected public picture, with the directory fallback.
+        selected:
+          type: boolean
+          description: The target selected this person as a current CONNECTION.
+        confirmed:
+          type: boolean
+          description: Both people selected each other as a current CONNECTION.
+    PersonConnectionsPage:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 25
+          items:
+            $ref: '#/components/schemas/PersonConnection'
+        nextCursor: { type: string, format: uuid }
     ConfirmedPartner:
       type: object
       additionalProperties: false
@@ -226,6 +296,7 @@ components:
           - COLLEAGUE
           - SEX_PARTNER
           - PARTNER
+          - CONNECTION
           - SPOUSE
         ex: &id003
           type: boolean
