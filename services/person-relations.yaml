@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.11.0
+  version: 1.12.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -88,8 +88,18 @@ paths:
         before charging or writing. The limit is checked atomically across concurrent
         writes to different targets. Removing a selection and editing unrelated fields
         remain allowed, including for legacy sources already above the limit.
-        Existing selections are not deleted automatically. Incoming unilateral selections
-        do not consume the target's own selection allowance. Reject unknown properties.
+        Legacy selections are preserved except for the confirmation cleanup below. Incoming unilateral selections
+        do not consume the target's own selection allowance. When a current PARTNER
+        relationship becomes mutually confirmed, all other unilateral current PARTNER
+        selections directed at either partner are removed in the same transaction.
+        Only that relationship type is removed; other classifications and tags remain.
+        Each changed source-target relation version is incremented, invalidating stale
+        writes and prepared contexts, and the affected sources regain their partner slot.
+        Confirmed and former relationships are preserved. A new current PARTNER selection
+        directed at someone who already has a confirmed current partner is rejected with
+        400 INVALID_INPUT before charging or writing. Partner mutations are serialized
+        with confirmation cleanup so concurrent requests cannot restore a removed selection.
+        Reject unknown properties.
         No AI or worker writes.
   /api/people/{targetId}/relations/partners:
     parameters:
