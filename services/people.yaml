@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee People
-  version: 0.1.0
+  version: 0.2.0
   description: Minimal directory of active registered and secret accounts, including the caller. Requires an active authenticated account. Responses are private and must not be cached.
 paths:
   /api/people:
@@ -79,6 +79,10 @@ components:
       properties:
         id: { type: string, format: uuid }
         displayName: { type: string }
+        hasNotes:
+          type: boolean
+          readOnly: true
+          description: True only when profile processing and collection are enabled and published information is nonempty. Missing means unavailable. Content-free availability hint; does not open or charge a notes period or grant content access.
         picture:
           type: string
           description: Same-origin authenticated uploaded picture path or built-in static icon path; defaults to the account's original secret avatar when no custom picture is selected. Never a provider URL.
