@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.10.0
+  version: 1.11.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -316,6 +316,14 @@ components:
       - targetId
       - sourceName
       properties:
+        sourcePicture:
+          type: string
+          readOnly: true
+          description: >-
+            Present on classification list items. The source person's explicitly
+            selected public profile picture, with the same visibility and fallback
+            rules as ConfirmedPartner. Never unshared provider claims. Presentation
+            metadata only; not part of the relation version or AI context.
         selectedPartner:
           readOnly: true
           allOf:
