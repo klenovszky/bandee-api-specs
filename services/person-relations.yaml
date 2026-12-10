@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.15.0
+  version: 1.16.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -99,12 +99,18 @@ paths:
         directed at someone who already has a confirmed current partner is rejected with
         400 INVALID_INPUT before charging or writing. Partner mutations are serialized
         with confirmation cleanup so concurrent requests cannot restore a removed selection.
-        CONNECTION denotes an application connection, independently of the real-life PARTNER.
+        CONNECTION denotes an application connection. A mutually confirmed current PARTNER
+        automatically implies an application connection without another selection or charge.
+        Adding a new current CONNECTION to an already mutually confirmed current PARTNER
+        is rejected with 400 INVALID_INPUT before charging or writing. Existing explicit
+        selections remain editable and may be removed; unrelated edits remain allowed.
         Pending current CONNECTION selections are unlimited. Each person may have at most
         the configured number of mutually confirmed current CONNECTION relationships (default three). A new reciprocal selection
         is rejected with 400 INVALID_INPUT before charging or writing when either participant
         already reaches the configured limit. The check is atomic across concurrent confirmations
-        involving either person. Pending and former selections do not count. Existing legacy
+        involving either person. Pending, former and automatic partner connections do not count.
+        A mutual current PARTNER does not consume an explicit CONNECTION slot, even if an
+        older explicit selection also exists. Existing legacy
         confirmations are preserved; withdrawal and unrelated edits remain allowed.
         Confirming or
         withdrawing a CONNECTION never clears other selections and never changes PARTNER.
@@ -120,7 +126,11 @@ paths:
       security:
       - browserSession: []
       description: >-
-        Current application CONNECTION identities, independent of real-life PARTNER.
+        Current application CONNECTION identities, including automatic connections derived
+        from mutually confirmed current PARTNER relationships. Automatic entries are selected
+        and confirmed, appear once even if an explicit CONNECTION also exists, and cannot be
+        withdrawn separately from the real-life relationship. Unconfirmed or former PARTNER
+        relationships do not create automatic connections.
         For the caller's own target, returns the union of incoming and outgoing current
         selections, including pending selections. For every other target, returns only
         mutual current selections. selected means the target selected this person;
@@ -239,10 +249,13 @@ components:
           description: The explicitly selected public picture, with the directory fallback.
         selected:
           type: boolean
-          description: The target selected this person as a current CONNECTION.
+          description: The target selected this person as a current CONNECTION, or they are mutually confirmed current PARTNERs.
         confirmed:
           type: boolean
-          description: Both people selected each other as a current CONNECTION.
+          description: Both people selected each other as a current CONNECTION or current PARTNER.
+        automatic:
+          type: boolean
+          description: Derived from a mutual current PARTNER; no separate CONNECTION selection or withdrawal is needed.
     PersonConnectionsPage:
       type: object
       additionalProperties: false
@@ -418,7 +431,8 @@ components:
           readOnly: true
           description: >-
             Only on the caller's own GET/PUT relation response. The backend's configured
-            maximum number of confirmed current CONNECTION relationships per person.
+            maximum number of explicit confirmed current CONNECTION relationships per person,
+            excluding mutually confirmed current PARTNER relationships.
             Set by BANDEE_MAX_CONFIRMED_CONNECTIONS, default three. Pending selections
             are unlimited. Lowering the limit preserves existing confirmations.
         confirmedConnectionCount:
@@ -428,7 +442,8 @@ components:
           description: >-
             Only on the caller's own GET/PUT relation response. The caller's total mutually
             confirmed current CONNECTION relationships, including stored identities no
-            longer visible. Pending and former selections do not count. Not part of this
+            longer visible. Pending, former and mutually confirmed current PARTNER
+            relationships do not count. Not part of this
             relation's optimistic version or AI context.
         targetConfirmedConnectionCount:
           type: integer
@@ -437,7 +452,8 @@ components:
           description: >-
             Only on the caller's own GET/PUT relation response. The target's total mutually
             confirmed current CONNECTION relationships for the configurable confirmation
-            limit. Not part of this relation's optimistic version or AI context.
+            limit, excluding mutually confirmed current PARTNER relationships.
+            Not part of this relation's optimistic version or AI context.
         selectedPartner:
           readOnly: true
           allOf:
