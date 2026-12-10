@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.9.0
+  version: 1.10.0
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:
@@ -181,10 +181,13 @@ components:
     SelectedPartner:
       type: object
       additionalProperties: false
-      required: [id, displayName]
+      required: [id, displayName, picture]
       properties:
         id: { type: string, format: uuid }
         displayName: { type: string }
+        picture:
+          type: string
+          description: The explicitly selected public profile picture, using the same visibility and fallback rules as ConfirmedPartner. Never unshared provider claims.
     ConfirmedPartnersPage:
       type: object
       additionalProperties: false
