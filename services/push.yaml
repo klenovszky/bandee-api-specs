@@ -3,8 +3,11 @@ info:
   title: Bandee Web Push
   version: '1.0.0'
   description: >-
-    Opt-in Web Push for incoming human messages and completed Bandee answers. Encrypted payload
-    contains sender display name and a short plain-text preview, as explicitly requested.
+    Opt-in Web Push for incoming human messages, completed Bandee answers and connection/partner
+    requests, acceptances and withdrawals. Message payloads contain the sender display name
+    and a short plain-text preview. Relation payloads contain the sender name and localized event text.
+    Category preferences apply to both in-app events and push; disabling closes pending deliveries.
+    Message clicks open the authorized chat; relation clicks open the current account notification list.
     Endpoints and keys are confidential. Subscriptions belong to an active authenticated session
     and expire with it. Membership history and mute/read state are checked at delivery.
     No notification replay on subscription or history sharing. Responses are no-store.
@@ -95,3 +98,30 @@ components:
       required: [endpoint]
       properties:
         endpoint: {type: string, maxLength: 2048}
+
+    MessagePushPayload:
+      description: Encrypted Web Push payload consumed by the service worker; not an HTTP response.
+      type: object
+      additionalProperties: false
+      required: [owner, title, body, conversationId, shared, messageId]
+      properties:
+        owner: {type: string, format: uuid}
+        title: {type: string}
+        body: {type: string}
+        conversationId: {type: string, format: uuid}
+        shared: {type: boolean}
+        messageId: {type: string, format: uuid}
+    RelationPushPayload:
+      description: >-
+        Encrypted Web Push payload for a new relation event. The notification ID identifies the
+        event, never grants access, and is checked again for current eligibility before sending.
+        Clients must reject a payload whose owner differs from the current browser account.
+      type: object
+      additionalProperties: false
+      required: [owner, title, body, kind, notificationId]
+      properties:
+        owner: {type: string, format: uuid}
+        title: {type: string}
+        body: {type: string}
+        kind: {type: string, enum: [RELATION]}
+        notificationId: {type: string, format: uuid}
