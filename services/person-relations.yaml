@@ -132,8 +132,10 @@ paths:
         withdrawn separately from the real-life relationship. Unconfirmed or former PARTNER
         relationships do not create automatic connections.
         For the caller's own target, returns the union of incoming and outgoing current
-        selections, including pending selections. For every other target, returns only
-        mutual current selections. selected means the target selected this person;
+        selections, including pending selections. For every other target, explicit CONNECTION
+        identities are limited to the caller and require mutual current selections.
+        Third-party CONNECTION identities are private. Public confirmed real-life PARTNER
+        identities remain visible as automatic connections, including legacy explicit selections. selected means the target selected this person;
         confirmed means both selected each other. No former selections or inactive,
         deleted, blocked or expired identities. Uses explicitly selected public pictures
         with the normal directory fallback, never unshared provider claims. Cursor pages
@@ -203,6 +205,12 @@ paths:
       tags:
       - PersonRelations
       operationId: listPersonRelations
+      description: >-
+        Current CONNECTION classifications involving third parties are private. When the
+        caller is not the target, omit CONNECTION from third-party types and reciprocalTypes
+        and from their type counts. Omit rows containing only those hidden classifications
+        before cursor pagination. The caller's own classification and the target's own list
+        remain available. PARTNER visibility is unchanged.
       security:
       - browserSession: []
       responses:
