@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: Bandee In-App Notifications
+  version: 1.0.0
+paths:
+  /api/notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      description: Recipient-only relation requests, newest first. Current status is derived from live relations. Only unread pending requests count. No historical backfill. Cache-Control no-store.
+      security:
+        - browserSession: []
+      parameters:
+        - name: cursor
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Up to 50 visible notifications and the total unread pending count.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationsPage' }
+        '401': { $ref: './people.yaml#/components/responses/Failure' }
+        '403': { $ref: './people.yaml#/components/responses/Failure' }
+  /api/notifications/{notificationId}/read:
+    post:
+      tags: [Notifications]
+      operationId: readNotification
+      description: Idempotently mark one notification read for its recipient. Does not confirm any relation.
+      security:
+        - browserSession: []
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Read state saved }
+        '401': { $ref: './people.yaml#/components/responses/Failure' }
+        '403': { $ref: './people.yaml#/components/responses/Failure' }
+        '404': { $ref: './people.yaml#/components/responses/Failure' }
+components:
+  securitySchemes:
+    browserSession: { type: apiKey, in: cookie, name: SESSION }
+  schemas:
+    AppNotification:
+      type: object
+      required: [id, person, relationType, createdAt, read, status]
+      properties:
+        id: { type: string, format: uuid }
+        person: { $ref: './people.yaml#/components/schemas/PersonSummary' }
+        relationType: { type: string, enum: [CONNECTION, PARTNER] }
+        createdAt: { type: string, format: date-time }
+        read: { type: boolean }
+        status: { type: string, enum: [PENDING, CONFIRMED, WITHDRAWN] }
+    NotificationsPage:
+      type: object
+      required: [items, unreadCount]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AppNotification' }
+        unreadCount: { type: integer, minimum: 0 }
+        nextCursor: { type: string, format: uuid }

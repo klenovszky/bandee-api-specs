@@ -4,6 +4,10 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/notifications:
+    $ref: ./notifications.yaml#/paths/~1api~1notifications
+  /api/notifications/{notificationId}/read:
+    $ref: ./notifications.yaml#/paths/~1api~1notifications~1{notificationId}~1read
   /api/bandeenar/wallet:
     $ref: ./bandeenar.yaml#/paths/~1api~1bandeenar~1wallet
   /api/bandeenar/entries:
