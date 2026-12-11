@@ -4,6 +4,8 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/notifications/preferences:
+    $ref: ./notifications.yaml#/paths/~1api~1notifications~1preferences
   /api/notifications/private-messages/{messageId}/read:
     $ref: ./notifications.yaml#/paths/~1api~1notifications~1private-messages~1{messageId}~1read
   /api/notifications/{notificationId}:

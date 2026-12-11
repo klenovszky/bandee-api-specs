@@ -3,6 +3,46 @@ info:
   title: Bandee In-App Notifications
   version: 1.0.0
 paths:
+  /api/notifications/preferences:
+    get:
+      tags: [Notifications]
+      operationId: getNotificationPreferences
+      description: Return the active caller's in-app category preferences. Both categories default to true when no preferences have been saved. Cache-Control no-store.
+      security:
+        - browserSession: []
+      responses:
+        '200':
+          description: Current category preferences
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationPreferences' }
+        '401': { $ref: './people.yaml#/components/responses/Failure' }
+        '403': { $ref: './people.yaml#/components/responses/Failure' }
+    put:
+      tags: [Notifications]
+      operationId: saveNotificationPreferences
+      description: Save the active caller's in-app category preferences. Disabling a category removes its existing notifications and prevents new events in that category. Re-enabling does not restore dismissed or skipped events. Does not change chat messages, relations or browser push subscriptions. Cache-Control no-store.
+      security:
+        - browserSession: []
+      parameters:
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NotificationPreferences' }
+      responses:
+        '200':
+          description: Saved category preferences
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationPreferences' }
+        '400': { $ref: './people.yaml#/components/responses/Failure' }
+        '401': { $ref: './people.yaml#/components/responses/Failure' }
+        '403': { $ref: './people.yaml#/components/responses/Failure' }
   /api/notifications:
     get:
       tags: [Notifications]
@@ -88,6 +128,13 @@ components:
   securitySchemes:
     browserSession: { type: apiKey, in: cookie, name: SESSION }
   schemas:
+    NotificationPreferences:
+      type: object
+      additionalProperties: false
+      required: [relationEnabled, messageEnabled]
+      properties:
+        relationEnabled: { type: boolean, default: true }
+        messageEnabled: { type: boolean, default: true }
     AppNotification:
       type: object
       required: [id, kind, createdAt, read, status]
