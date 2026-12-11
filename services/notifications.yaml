@@ -7,7 +7,7 @@ paths:
     get:
       tags: [Notifications]
       operationId: listNotifications
-      description: Recipient-only relation requests, newest first. Current status is derived from live relations. Only unread pending requests count. No historical backfill. Cache-Control no-store.
+      description: Recipient-only relation requests and new incoming completed messages, newest first. Access, history visibility and mute state are rechecked. Shared-chat reading also clears the message unread count. No historical backfill. Cache-Control no-store.
       security:
         - browserSession: []
       parameters:
@@ -69,9 +69,15 @@ components:
   schemas:
     AppNotification:
       type: object
-      required: [id, person, relationType, createdAt, read, status]
+      required: [id, kind, createdAt, read, status]
       properties:
         id: { type: string, format: uuid }
+        kind: { type: string, enum: [RELATION, MESSAGE] }
+        displayName: { type: string }
+        picture: { type: string }
+        conversationId: { type: string, format: uuid }
+        shared: { type: boolean }
+        preview: { type: string, maxLength: 160 }
         person: { $ref: './people.yaml#/components/schemas/PersonSummary' }
         relationType: { type: string, enum: [CONNECTION, PARTNER] }
         createdAt: { type: string, format: date-time }
