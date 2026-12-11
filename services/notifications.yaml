@@ -22,6 +22,26 @@ paths:
               schema: { $ref: '#/components/schemas/NotificationsPage' }
         '401': { $ref: './people.yaml#/components/responses/Failure' }
         '403': { $ref: './people.yaml#/components/responses/Failure' }
+  /api/notifications/{notificationId}:
+    delete:
+      tags: [Notifications]
+      operationId: deleteNotification
+      description: Permanently dismiss a notification for its active recipient only. Idempotent for missing or inaccessible IDs. Does not change the relation.
+      security:
+        - browserSession: []
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Notification dismissed }
+        '401': { $ref: './people.yaml#/components/responses/Failure' }
+        '403': { $ref: './people.yaml#/components/responses/Failure' }
   /api/notifications/{notificationId}/read:
     post:
       tags: [Notifications]
