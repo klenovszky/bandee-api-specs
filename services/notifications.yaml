@@ -7,7 +7,7 @@ paths:
     get:
       tags: [Notifications]
       operationId: listNotifications
-      description: Recipient-only relation requests and new incoming completed messages, newest first. Access, history visibility and mute state are rechecked. Reading a message in its chat removes its notification. No historical backfill. Cache-Control no-store.
+      description: Recipient-only relation requests and new incoming completed messages, newest first, with one message item per conversation (latest sender identity, count and unreadMessageCount), grouped before pagination. Access, history visibility and mute state are rechecked. Reading a message in its chat removes its notification. No historical backfill. Cache-Control no-store.
       security:
         - browserSession: []
       parameters:
@@ -47,7 +47,7 @@ paths:
     delete:
       tags: [Notifications]
       operationId: deleteNotification
-      description: Permanently dismiss a notification for its active recipient only. Idempotent for missing or inaccessible IDs. Does not change the relation.
+      description: Permanently dismiss a notification for its active recipient only. A message item dismisses all notifications in its conversation through the displayed representative event; later arrivals remain. Idempotent for missing or inaccessible IDs. Does not change the relation.
       security:
         - browserSession: []
       parameters:
@@ -67,7 +67,7 @@ paths:
     post:
       tags: [Notifications]
       operationId: readNotification
-      description: Idempotently mark one notification read for its recipient. Does not confirm any relation.
+      description: Idempotently mark a notification read for its recipient. A message item marks its conversation notifications through the representative event read; later arrivals remain. Does not confirm any relation.
       security:
         - browserSession: []
       parameters:
@@ -99,6 +99,8 @@ components:
         conversationId: { type: string, format: uuid }
         shared: { type: boolean }
         preview: { type: string, maxLength: 160 }
+        count: { type: integer, minimum: 1, description: Number of visible message notifications grouped into this conversation item. }
+        unreadMessageCount: { type: integer, minimum: 0, description: Unread notifications in this conversation group. }
         person: { $ref: './people.yaml#/components/schemas/PersonSummary' }
         relationType: { type: string, enum: [CONNECTION, PARTNER] }
         createdAt: { type: string, format: date-time }
