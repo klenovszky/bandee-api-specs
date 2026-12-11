@@ -7,7 +7,7 @@ paths:
     get:
       tags: [Notifications]
       operationId: listNotifications
-      description: Recipient-only relation requests and new incoming completed messages, newest first, with one message item per conversation (latest sender identity, count and unreadMessageCount), relation requests and acceptance events grouped by sender, both grouped before pagination. Newest event orders each group; new arrivals move it to the top. Access, history visibility and mute state are rechecked. Reading a message in its chat removes its notification. No historical backfill. Cache-Control no-store.
+      description: Recipient-only relation requests and new incoming completed messages, newest first, with one message item per conversation (latest sender identity, count and unreadMessageCount), relation requests, acceptance and withdrawal events grouped by sender, both grouped before pagination. Newest event orders each group; new arrivals move it to the top. Access, history visibility and mute state are rechecked. Reading a message in its chat removes its notification. No historical backfill. Cache-Control no-store.
       security:
         - browserSession: []
       parameters:
@@ -103,7 +103,7 @@ components:
         unreadCount: { type: integer, minimum: 0, description: Unread events in this notification group. }
         relationEvents:
           type: array
-          description: Partner category events grouped by the other person. Requests and acceptances share a panel.
+          description: Partner category events grouped by the other person. Requests, acceptances and withdrawals share a panel. A new request replaces an earlier withdrawal of the same type, and a withdrawal replaces its pending request.
           items:
             $ref: '#/components/schemas/RelationNotificationEvent'
         relationTypes:
@@ -119,7 +119,7 @@ components:
       type: object
       required: [event, type]
       properties:
-        event: { type: string, enum: [REQUEST, ACCEPTED] }
+        event: { type: string, enum: [REQUEST, ACCEPTED, WITHDRAWN] }
         type: { type: string, enum: [CONNECTION, PARTNER] }
     NotificationsPage:
       type: object
