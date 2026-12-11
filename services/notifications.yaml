@@ -7,7 +7,7 @@ paths:
     get:
       tags: [Notifications]
       operationId: listNotifications
-      description: Recipient-only relation requests and new incoming completed messages, newest first, with one message item per conversation (latest sender identity, count and unreadMessageCount), relation requests grouped by sender, both grouped before pagination. Newest event orders each group; new arrivals move it to the top. Access, history visibility and mute state are rechecked. Reading a message in its chat removes its notification. No historical backfill. Cache-Control no-store.
+      description: Recipient-only relation requests and new incoming completed messages, newest first, with one message item per conversation (latest sender identity, count and unreadMessageCount), relation requests and acceptance events grouped by sender, both grouped before pagination. Newest event orders each group; new arrivals move it to the top. Access, history visibility and mute state are rechecked. Reading a message in its chat removes its notification. No historical backfill. Cache-Control no-store.
       security:
         - browserSession: []
       parameters:
@@ -101,6 +101,11 @@ components:
         preview: { type: string, maxLength: 160 }
         count: { type: integer, minimum: 1, description: Number of visible notifications grouped into this conversation or relation-sender item. }
         unreadCount: { type: integer, minimum: 0, description: Unread events in this notification group. }
+        relationEvents:
+          type: array
+          description: Partner category events grouped by the other person. Requests and acceptances share a panel.
+          items:
+            $ref: '#/components/schemas/RelationNotificationEvent'
         relationTypes:
           type: array
           items: { type: string, enum: [CONNECTION, PARTNER] }
@@ -110,6 +115,12 @@ components:
         createdAt: { type: string, format: date-time }
         read: { type: boolean }
         status: { type: string, enum: [PENDING, CONFIRMED, WITHDRAWN] }
+    RelationNotificationEvent:
+      type: object
+      required: [event, type]
+      properties:
+        event: { type: string, enum: [REQUEST, ACCEPTED] }
+        type: { type: string, enum: [CONNECTION, PARTNER] }
     NotificationsPage:
       type: object
       required: [items, unreadCount]
