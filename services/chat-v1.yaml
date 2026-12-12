@@ -1617,6 +1617,9 @@ components:
       type: object
       additionalProperties: false
       properties:
+        comparisonVariant:
+          $ref: '#/components/schemas/ResponseComparisonVariant'
+
         reactions:
           type: array
           items:
@@ -2078,6 +2081,19 @@ components:
         openingQuestion:
           type: boolean
           description: Must be true. Content, retryOf and inputAnalysisId are forbidden. Accepted at most once per empty private conversation; replay with the same idempotency key is safe. Opening question hashes remain account-owned to prevent exact repeats across new conversations.
+    ResponseComparisonVariant:
+      type: string
+      description: Owner-only response comparison override; never changes saved account preferences. Only private normal turns support it. Each answer has its own request, budget, cancellation and stream. Other users receive 403 when supplying a comparison override.
+      enum:
+        - CONCISE_FACTUAL
+        - CONCISE_FRIENDLY
+        - CONCISE_HUMOROUS
+        - BALANCED_FACTUAL
+        - BALANCED_FRIENDLY
+        - BALANCED_HUMOROUS
+        - CHATTY_FACTUAL
+        - CHATTY_FRIENDLY
+        - CHATTY_HUMOROUS
     CreateNewTurn:
       type: object
       additionalProperties: false
@@ -2085,6 +2101,13 @@ components:
         - clientRequestId
         - content
       properties:
+        comparisonVariant:
+          $ref: '#/components/schemas/ResponseComparisonVariant'
+        comparisonOf:
+          type: string
+          format: uuid
+          description: Owner-only continuation of an existing private comparison turn. Requires comparisonVariant and identical content/language; reuses the original user message and pre-question context. Each variant can be accepted once. Every variant uses the normal paid request lifecycle. No automatic retry.
+
         navigationRevision:
           type: integer
           format: int64
