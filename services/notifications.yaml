@@ -47,7 +47,7 @@ paths:
     get:
       tags: [Notifications]
       operationId: listNotifications
-      description: Recipient-only relation requests and new incoming completed messages, newest first, with one message item per conversation for direct and private chats, and per conversation and sender for multi chats (sender identity, count and unreadMessageCount), relation requests, acceptance and withdrawal events grouped by sender, both grouped before pagination. Newest event orders each group; new arrivals move it to the top. Access, history visibility and mute state are rechecked. Reading a message in its chat removes its notification. No historical backfill. Cache-Control no-store.
+      description: Recipient-only relation requests and new incoming completed messages, newest first, with one message item per conversation for direct and private chats, and per conversation and sender for multi chats (sender identity, count and unreadMessageCount), relation requests, acceptance and withdrawal events grouped by sender, both grouped before pagination. Newest event orders each group; new arrivals move it to the top. Access, history visibility and mute state are rechecked. Reading a message in its chat removes its notification. History grants and group renames are individual message-category events. No historical backfill. Cache-Control no-store.
       security:
         - browserSession: []
       parameters:
@@ -146,6 +146,14 @@ components:
         conversationId: { type: string, format: uuid }
         shared: { type: boolean }
         senderGrouped: { type: boolean, default: false, description: Multi-chat message group scoped to this conversation and sender. Bandee has no person ID and forms its own sender group. Read and dismiss affect only this sender through the representative event. }
+        messageEvent:
+          type: string
+          enum: [CHAT_MESSAGE, HISTORY_SHARED, GROUP_RENAMED]
+          description: Message-category event; omitted means CHAT_MESSAGE. History grants notify only the receiving current membership. Actual group renames notify other active unmuted members. Events are individual items, not merged into sender message groups.
+        conversationName:
+          type: string
+          maxLength: 20
+          description: Group name at the time of a GROUP_RENAMED event.
         preview: { type: string, maxLength: 160 }
         count: { type: integer, minimum: 1, description: Number of visible notifications grouped into this conversation or relation-sender item. }
         unreadCount: { type: integer, minimum: 0, description: Unread events in this notification group. }
