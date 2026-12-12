@@ -1317,6 +1317,11 @@ components:
         lastMessageUnread:
           type: boolean
           description: True only when the previewed message is incoming and newer than the caller's read position. Own messages are never unread.
+        unreadSenderMemberIds:
+          type: array
+          uniqueItems: true
+          items: {type: string, format: uuid}
+          description: All current eligible non-dormant human memberships with visible unread complete nonempty incoming messages for the caller. Excludes own, hidden and deleted messages and former membership epochs. Empty when none; listing never marks read.
         lastUnreadSenderMemberId:
           type: string
           format: uuid
