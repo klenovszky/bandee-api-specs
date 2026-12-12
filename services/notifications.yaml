@@ -145,6 +145,10 @@ components:
         picture: { type: string }
         conversationId: { type: string, format: uuid }
         shared: { type: boolean }
+        groupName:
+          type: string
+          maxLength: 120
+          description: Current group title for an accessible multi-chat message or room-event notification. Absent for direct chats, private Bandee chats and relation notifications. Distinct from the historical conversationName on rename events.
         senderGrouped: { type: boolean, default: false, description: Multi-chat message group scoped to this conversation and sender. Bandee has no person ID and forms its own sender group. Read and dismiss affect only this sender through the representative event. }
         messageEvent:
           type: string
