@@ -21,7 +21,7 @@ paths:
     put:
       tags: [Notifications]
       operationId: saveNotificationPreferences
-      description: Save the active caller's in-app category preferences. Disabling a category removes its existing notifications and prevents new events in that category. Re-enabling does not restore dismissed or skipped events. Does not change chat messages, relations or browser push subscriptions. Cache-Control no-store.
+      description: Save the active caller's in-app category preferences. Disabling a category removes its existing notifications and prevents new events in that category. Re-enabling does not restore dismissed or skipped events. Does not change chat messages, relations. Cache-Control no-store.
       security:
         - browserSession: []
       parameters:

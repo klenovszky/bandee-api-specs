@@ -113,10 +113,6 @@ paths:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1generations~1{generationId}~1stop
   /api/shared/events:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1events
-  /api/push/settings:
-    $ref: ./push.yaml#/paths/~1api~1push~1settings
-  /api/push/subscription:
-    $ref: ./push.yaml#/paths/~1api~1push~1subscription
   /api/shared/conversations/{conversationId}/history/share:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1history~1share
   /api/shared/conversations/{conversationId}/typing:
@@ -327,12 +323,6 @@ components:
       $ref: ./shared-chat.yaml#/components/schemas/UpdateSharedReadState
     SharedEvent:
       $ref: ./shared-chat.yaml#/components/schemas/SharedEvent
-    PushSettings:
-      $ref: ./push.yaml#/components/schemas/PushSettings
-    SavePushSubscription:
-      $ref: ./push.yaml#/components/schemas/SavePushSubscription
-    RemovePushSubscription:
-      $ref: ./push.yaml#/components/schemas/RemovePushSubscription
     UpdateSharedTyping:
       $ref: ./shared-chat.yaml#/components/schemas/UpdateSharedTyping
     TraceBatch:
