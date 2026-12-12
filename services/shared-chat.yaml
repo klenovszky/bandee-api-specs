@@ -985,7 +985,7 @@ paths:
       summary: Share retained room history with one current membership
       description: >-
         Any eligible non-dormant current member may grant retained non-deleted history
-        to exactly the required targetMemberId, an eligible non-dormant current membership
+        to exactly one target: targetBandee=true for included Bandee, or targetMemberId for an eligible non-dormant current membership
         in this room. Other memberships and future membership epochs remain unchanged.
         Deleted messages are never restored. Client operation identity includes the target.
         Membership and grants are locked atomically. Publishes ROOM_CHANGED.
@@ -1170,11 +1170,14 @@ components:
     ShareSharedHistory:
       type: object
       additionalProperties: false
-      required: [clientOperationId, targetMemberId]
+      required: [clientOperationId]
       properties:
         clientOperationId:
           type: string
           format: uuid
+        targetBandee:
+          type: boolean
+          description: Grant history to included Bandee only; mutually exclusive with targetMemberId.
         targetMemberId:
           type: string
           format: uuid
@@ -1299,6 +1302,10 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        bandeeHistorySharingAvailable:
+          type: boolean
+          default: false
+          description: Included Bandee lacks retained non-deleted history. Granting it does not change human memberships; AI common-audience visibility checks still apply.
         historySharingAvailable:
           type: boolean
           default: false
