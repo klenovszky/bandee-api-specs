@@ -1,0 +1,67 @@
+openapi: 3.0.3
+info:
+  title: Bandee Response Preferences
+  version: 1.0.0
+paths:
+  /api/profile/response-preferences:
+    get:
+      tags: [ResponsePreferences]
+      operationId: getResponsePreferences
+      description: Active authenticated own account only, including guests. No-store. Missing profile returns defaults without writing. Does not renew guest access or charge usage.
+      responses:
+        '200':
+          description: Current own preferences; Cache-Control no-store
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiResponsePreferences' }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
+    put:
+      tags: [ResponsePreferences]
+      operationId: updateResponsePreferences
+      description: >-
+        Active own account and CSRF required. Atomically saves both absolute values with optimistic version.
+        An already identical pair is acknowledged without writing even with a stale version.
+        A stale version with different values returns IDEMPOTENCY_CONFLICT. No billing, AI call, guest renewal or profile collection.
+        Applies to future chat and opening requests only; shared responses use the requester preferences.
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AiResponsePreferences' }
+      responses:
+        '200':
+          description: Authoritative saved or unchanged preferences; Cache-Control no-store
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiResponsePreferences' }
+        '400': { $ref: '#/components/responses/Failure' }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
+        '409': { $ref: '#/components/responses/Failure' }
+components:
+  responses:
+    Failure:
+      description: Safe authentication, INVALID_INPUT or IDEMPOTENCY_CONFLICT failure
+      content:
+        application/json:
+          schema: { $ref: './chat-v1.yaml#/components/schemas/Problem' }
+  schemas:
+    AiResponsePreferences:
+      type: object
+      additionalProperties: false
+      required: [responseLength, responseStyle, version]
+      properties:
+        responseLength:
+          type: string
+          enum: [CONCISE, BALANCED, CHATTY]
+        responseStyle:
+          type: string
+          enum: [FACTUAL, FRIENDLY, HUMOROUS]
+        version:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 9007199254740991
