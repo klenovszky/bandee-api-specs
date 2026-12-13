@@ -41,7 +41,6 @@ paths:
       tags:
       - PersonRelations
       operationId: updatePersonRelation
-      description: Switching contact to BLOCKED is rejected while the caller retains a current CONNECTION or PARTNER selection for this person, including pending selections. An incoming-only selection does not prevent blocking.
       security:
       - browserSession: []
       responses:
@@ -76,6 +75,7 @@ paths:
             schema:
               $ref: '#/components/schemas/UpdatePersonRelation'
       description: >-
+        Switching contact to BLOCKED is rejected while the caller retains a current CONNECTION or PARTNER selection, including pending selections. Incoming-only selections do not prevent blocking.
         Caller-owned directed classification, atomic optimistic version
         check. Explicit null clears a rating. Contact is a single caller-selected classification: BLOCKED, FAVORITE or MATCH
         in the current UI, with legacy NEUTRAL retained. MATCH is a manual unilateral
