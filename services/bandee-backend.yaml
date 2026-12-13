@@ -4,6 +4,8 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/account/events:
+    $ref: ./account-events.yaml#/paths/~1api~1account~1events
   /api/profile/response-preferences:
     $ref: ./response-preferences.yaml#/paths/~1api~1profile~1response-preferences
   /api/notifications/preferences:

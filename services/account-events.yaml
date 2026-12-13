@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info:
+  title: Bandee Account Events
+  version: 1.0.0
+paths:
+  /api/account/events:
+    get:
+      tags: [AccountEvents]
+      operationId: streamAccountEvents
+      security:
+      - browserSession: []
+      description: >-
+        Session-authenticated account SSE feed, available throughout the signed-in application.
+        Events ready, notifications and relations carry an empty JSON object. No notification
+        content or third-party identities are exposed. Notifications invalidates only the caller's
+        list and unread count. Relations invalidates the caller's or optional watched target's
+        relation capacity. Changes are delivered after commit, including cancellation, read,
+        dismissal and preference changes. Refresh on ready to recover missed events after reconnect.
+        Heartbeat comments do not request data refreshes. Cache-Control no-store; buffering disabled.
+      parameters:
+      - name: targetId
+        in: query
+        description: Optional visible profile whose relation capacity is being viewed. An unavailable target is ignored so account notifications remain available.
+        schema: {type: string, format: uuid}
+      - name: feedId
+        in: query
+        description: Stable tab-local subscription id; a valid replacement retires the previous reader for this caller and session.
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Content-free live account invalidations.
+          content:
+            text/event-stream:
+              schema: {type: string}
+        '400':
+          $ref: ./people.yaml#/components/responses/Failure
+        '401':
+          $ref: ./people.yaml#/components/responses/Failure
+        '403':
+          $ref: ./people.yaml#/components/responses/Failure
+        '404':
+          $ref: ./people.yaml#/components/responses/Failure
+        '429':
+          $ref: ./people.yaml#/components/responses/Failure
+        '500':
+          $ref: ./people.yaml#/components/responses/Failure
+components:
+  securitySchemes:
+    browserSession:
+      type: apiKey
+      in: cookie
+      name: BANDEE_SESSION

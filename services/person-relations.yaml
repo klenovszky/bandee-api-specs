@@ -1,46 +1,8 @@
 openapi: 3.0.3
 info:
   title: Bandee Person Relations
-  version: 1.17.0
+  version: 1.18.0
 paths:
-  /api/people/{targetId}/relations/events:
-    get:
-      tags: [PersonRelations]
-      operationId: streamPersonRelationCapacity
-      security:
-      - browserSession: []
-      description: >-
-        Session-authenticated SSE invalidation feed for the caller's and the viewed person's
-        connection capacity. Active visible caller and target required. Events ready and changed
-        carry an empty JSON object; no related person identities or relation contents are exposed.
-        Changed is sent after a committed relation write involving either person. Refresh the
-        caller-owned relation on ready and changed; reconnecting resynchronizes missed changes.
-        Heartbeat comments do not request a refresh. Cache-Control no-store; buffering disabled.
-      parameters:
-      - name: targetId
-        in: path
-        required: true
-        schema: {type: string, format: uuid}
-      - name: feedId
-        in: query
-        description: Stable tab-local subscription id. A valid replacement retires the previous reader for the same caller and session.
-        schema: {type: string, format: uuid}
-      responses:
-        '200':
-          description: Content-free live capacity invalidations.
-          content:
-            text/event-stream:
-              schema: {type: string}
-        '401':
-          $ref: ./people.yaml#/components/responses/Failure
-        '403':
-          $ref: ./people.yaml#/components/responses/Failure
-        '404':
-          $ref: ./people.yaml#/components/responses/Failure
-        '429':
-          $ref: ./people.yaml#/components/responses/Failure
-        '500':
-          $ref: ./people.yaml#/components/responses/Failure
   /api/people/{targetId}/relations/mine:
     parameters:
     - &id001
@@ -488,8 +450,9 @@ components:
           readOnly: true
           description: >-
             Only on the caller's own GET/PUT relation response. The caller's total mutually
-            confirmed current CONNECTION relationships, including stored identities no
-            longer visible. Pending, former and mutually confirmed current PARTNER
+            confirmed current CONNECTION relationships with active visible accounts.
+            Expired guests and inactive, deleted or blocked peers do not consume a place.
+            Pending, former and mutually confirmed current PARTNER
             relationships do not count. Not part of this
             relation's optimistic version or AI context.
         targetConfirmedConnectionCount:
@@ -498,8 +461,9 @@ components:
           readOnly: true
           description: >-
             Only on the caller's own GET/PUT relation response. The target's total mutually
-            confirmed current CONNECTION relationships for the configurable confirmation
-            limit, excluding mutually confirmed current PARTNER relationships.
+            confirmed current CONNECTION relationships with active visible accounts for the configurable
+            confirmation limit, excluding expired guests, inactive/deleted/blocked accounts
+            and mutually confirmed current PARTNER relationships.
             Not part of this relation's optimistic version or AI context.
         selectedPartner:
           readOnly: true
