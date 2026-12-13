@@ -41,6 +41,7 @@ paths:
       tags:
       - PersonRelations
       operationId: updatePersonRelation
+      description: Switching contact to BLOCKED is rejected while the caller retains a current CONNECTION or PARTNER selection for this person, including pending selections. An incoming-only selection does not prevent blocking.
       security:
       - browserSession: []
       responses:
