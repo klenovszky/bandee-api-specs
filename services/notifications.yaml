@@ -163,7 +163,7 @@ components:
         unreadCount: { type: integer, minimum: 0, description: Unread events in this notification group. }
         relationEvents:
           type: array
-          description: Partner category events grouped by the other person. Requests, acceptances and withdrawals share a panel. Opposite events of the same directed relation type cancel when the latest event has not been read: REQUEST or ACCEPTED versus WITHDRAWN, in either order. The earlier event is deleted and no replacement event is created. Read events do not cancel new events.
+          description: Partner category events grouped by the other person. Requests, acceptances and withdrawals share a panel. Opposite events of the same directed relation type cancel when the latest event has not been read. REQUEST or ACCEPTED versus WITHDRAWN, in either order. The earlier event is deleted and no replacement event is created. Read events do not cancel new events.
           items:
             $ref: '#/components/schemas/RelationNotificationEvent'
         relationTypes:
