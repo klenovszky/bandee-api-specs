@@ -436,13 +436,13 @@ components:
         maxConfirmedConnections:
           type: integer
           minimum: 1
-          default: 3
+          default: 8
           readOnly: true
           description: >-
             Only on the caller's own GET/PUT relation response. The backend's configured
             maximum number of explicit confirmed current CONNECTION relationships per person,
             excluding mutually confirmed current PARTNER relationships.
-            Set by BANDEE_MAX_CONFIRMED_CONNECTIONS, default three. Pending selections
+            Set by BANDEE_MAX_CONFIRMED_CONNECTIONS, default eight. Pending selections
             are unlimited. Lowering the limit preserves existing confirmations.
         confirmedConnectionCount:
           type: integer
