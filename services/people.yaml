@@ -84,6 +84,16 @@ components:
           type: boolean
           readOnly: true
           description: True only when profile processing and collection are enabled and published information is nonempty. Missing means unavailable. Content-free availability hint; does not open or charge a notes period or grant content access.
+        personalFee:
+          type: string
+          pattern: '^[1-9][0-9]*$'
+          readOnly: true
+          description: The viewer's current Bandeenar fee for the personal view. Omitted for free views and when pricing is outside the response context.
+        notesFee:
+          type: string
+          pattern: '^[1-9][0-9]*$'
+          readOnly: true
+          description: The viewer's current Bandeenar fee for available notes. Omitted for free or unavailable notes and when pricing is outside the response context.
         picture:
           type: string
           description: Same-origin authenticated uploaded picture path or built-in static icon path; defaults to the account's original secret avatar when no custom picture is selected. Never a provider URL.
