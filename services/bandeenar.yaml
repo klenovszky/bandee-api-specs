@@ -130,7 +130,7 @@ paths:
       tags:
       - Bandeenar
       operationId: getBandeenarQuote
-      description: Returns current fees for the authenticated viewer. With a personId, returns profile and direct-message fees. With a roomId, returns shared message and response fees. Without a target, returns the two response fee components. This read does not charge or open a view. Wallet-exempt callers receive zero fees.
+      description: Returns current fees for the authenticated viewer. With a personId, returns profile-view fees. With a roomId, returns shared message and response fees. Without a target, returns the two response fee components. This read does not charge or open a view. Wallet-exempt callers receive zero fees.
       parameters:
       - name: personId
         in: query
