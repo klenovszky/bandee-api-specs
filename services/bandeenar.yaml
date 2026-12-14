@@ -555,14 +555,13 @@ components:
       - clientOperationId
       - expectedRevision
       - balance
-      - reason
       properties:
         clientOperationId: *id006
         expectedRevision: *id007
         balance: *id008
         reason:
           type: string
-          minLength: 1
+          minLength: 0
           maxLength: 512
     BandeenarActivity:
       type: object

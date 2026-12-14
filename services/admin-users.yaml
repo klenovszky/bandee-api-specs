@@ -44,7 +44,7 @@ paths:
       tags: [AdminUsers]
       operationId: deleteAdminUsers
       description: >-
-        Active registered owner and CSRF required. Permanently deletes only the exact
+        Active registered owner and CSRF required. Optional reason. Action USERS (default) deletes accounts; CONVERSATIONS deletes their private chats and all shared rooms they belong to for every participant; RELATIONS deletes all incoming and outgoing relationship data. Owner may be targeted by CONVERSATIONS and RELATIONS only. Permanently deletes only the exact
         confirmed account UUIDs and their private content, credentials and financial detail.
         The owner cannot be deleted. Opaque list versions fence changed targets.
         All targets and the audit commit atomically, including selections spanning
@@ -112,11 +112,12 @@ components:
         version: {type: string, pattern: '^[a-f0-9]{64}$'}
     DeleteAdminUsers:
       type: object
-      required: [clientOperationId, users, reason, confirmation]
+      required: [clientOperationId, users, confirmation]
       properties:
         clientOperationId: {type: string, format: uuid}
         users: {type: array, minItems: 1, items: {$ref: '#/components/schemas/AdminUserTarget'}}
-        reason: {type: string, minLength: 1, maxLength: 1000, pattern: '^[^\r\n]+$'}
+        reason: {type: string, maxLength: 1000, pattern: '^[^\r\n]*$'}
+        action: {type: string, enum: [USERS, CONVERSATIONS, RELATIONS], default: USERS}
         confirmation: {type: boolean, enum: [true]}
     AdminUserDeletionResult:
       type: object
