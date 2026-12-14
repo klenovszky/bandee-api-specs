@@ -20,6 +20,8 @@ paths:
     $ref: ./notifications.yaml#/paths/~1api~1notifications~1{notificationId}~1read
   /api/bandeenar/wallet:
     $ref: ./bandeenar.yaml#/paths/~1api~1bandeenar~1wallet
+  /api/bandeenar/test-top-up:
+    $ref: ./bandeenar.yaml#/paths/~1api~1bandeenar~1test-top-up
   /api/bandeenar/entries:
     $ref: ./bandeenar.yaml#/paths/~1api~1bandeenar~1entries
   /api/bandeenar/tariff:

@@ -43,6 +43,32 @@ paths:
         '503':
           description: Safe authenticated application problem; no-store
           content: *id001
+  /api/bandeenar/test-top-up:
+    post:
+      tags: [Bandeenar]
+      operationId: addBandeenarTestTopUp
+      description: Credits the authenticated caller 1000 Bandeenar in explicitly enabled local or test environments. The same operation ID never credits twice. No payment information is accepted.
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BandeenarTestTopUp'
+      responses:
+        '200':
+          description: Current wallet after a successful top-up or replay; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarWallet'
+        '401':
+          description: Authentication required
+          content: *id001
+        '403':
+          description: Test top-ups unavailable
+          content: *id001
   /api/bandeenar/entries:
     get:
       tags:
@@ -493,6 +519,14 @@ components:
           type: boolean
         chargingEnabled:
           type: boolean
+        testTopUpEnabled:
+          type: boolean
+    BandeenarTestTopUp:
+      type: object
+      additionalProperties: false
+      required: [clientOperationId]
+      properties:
+        clientOperationId: { type: string, format: uuid }
     BandeenarEntry:
       type: object
       additionalProperties: false
