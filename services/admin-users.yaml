@@ -44,7 +44,7 @@ paths:
       tags: [AdminUsers]
       operationId: deleteAdminUsers
       description: >-
-        Active registered owner and CSRF required. Optional reason. Action USERS (default) deletes accounts; CONVERSATIONS deletes their private chats and all shared rooms they belong to for every participant; RELATIONS deletes all incoming and outgoing relationship data. Owner may be targeted by CONVERSATIONS and RELATIONS only. Permanently deletes only the exact
+        Active registered owner and CSRF required. Only USERS is accepted. Deletes the exact
         confirmed account UUIDs and their private content, credentials and financial detail.
         The owner cannot be deleted. Opaque list versions fence changed targets.
         All targets and the audit commit atomically, including selections spanning
@@ -56,6 +56,29 @@ paths:
         settled global/pool spending, other accounts, their mail and global creation
         counters are preserved. Shared history survives with anonymized memberships.
         A target linked to an unselected accounting account is rejected atomically.
+      security: [{browserSession: []}]
+      parameters:
+        - {in: header, name: X-CSRF-TOKEN, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DeleteAdminUsers'}
+      responses:
+        '200':
+          description: Permanent deletion committed, or identical command replay
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminUserDeletionResult'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /api/admin/users/cleanup:
+    post:
+      tags: [AdminUsers]
+      operationId: cleanAdminUserContent
+      description: Active registered owner only. Requires action CONVERSATIONS or RELATIONS. Removes the selected users' private conversations and active shared rooms for everyone, or their incoming and outgoing relationship data. Preserves accounts. Allows owner targets.
       security: [{browserSession: []}]
       parameters:
         - {in: header, name: X-CSRF-TOKEN, required: true, schema: {type: string}}

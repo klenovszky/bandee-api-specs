@@ -50,6 +50,8 @@ paths:
     $ref: ./admin-users.yaml#/paths/~1api~1admin~1users
   /api/admin/users/{userId}/picture:
     $ref: ./admin-users.yaml#/paths/~1api~1admin~1users~1{userId}~1picture
+  /api/admin/users/cleanup:
+    $ref: ./admin-users.yaml#/paths/~1api~1admin~1users~1cleanup
   /api/admin/users/deletion:
     $ref: ./admin-users.yaml#/paths/~1api~1admin~1users~1deletion
   /api/diagnostics/browser-failures:
