@@ -63,7 +63,7 @@ paths:
     get:
       tags: [ProfileBasics]
       operationId: getPublicProfileBasics
-      description: Active authenticated reader and active target required. No anonymous access, private account fields or edit controls.
+      description: Active authenticated reader and active target required. Read never charges. During Bandeenar accounting, readers without profile access receive only notes availability.
       parameters:
         - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -74,6 +74,28 @@ paths:
               schema: { $ref: '#/components/schemas/ProfileBasics' }
         '401': { $ref: '#/components/responses/Failure' }
         '403': { $ref: '#/components/responses/Failure' }
+    post:
+      tags: [ProfileBasics]
+      operationId: openPublicProfileBasics
+      description: Open the personal view once per operation ID and return authorized profile basics. The charge and response data are selected in the same transaction. CSRF required.
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OpenProfileBasics' }
+      responses:
+        '200':
+          description: Authorized basics; Cache-Control no-store
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileBasics' }
+        '400': { $ref: '#/components/responses/Failure' }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
+        '409': { $ref: '#/components/responses/Failure' }
 components:
   responses:
     Failure:
@@ -82,6 +104,12 @@ components:
         application/json:
           schema: { $ref: './chat-v1.yaml#/components/schemas/Problem' }
   schemas:
+    OpenProfileBasics:
+      type: object
+      additionalProperties: false
+      required: [clientOperationId]
+      properties:
+        clientOperationId: { type: string, format: uuid }
     ProfileGender:
       type: string
       enum: [MALE, FEMALE, NEITHER]

@@ -493,6 +493,24 @@ components:
           items:
             $ref: '#/components/schemas/BandeenarEntry'
         nextBefore: *id007
+        walletRevision:
+          allOf: [*id007]
+          description: Snapshot revision on the first page of the own ledger.
+        lastTopUpAt:
+          type: string
+          format: date-time
+          description: Latest initial grant, test grant or positive admin adjustment.
+        spending:
+          $ref: '#/components/schemas/BandeenarSpending'
+    BandeenarSpending:
+      type: object
+      additionalProperties: false
+      description: Signed decimal integer net spending after the latest top-up, across all pages.
+      required: [responses, profiles, messages]
+      properties:
+        responses: { type: string, pattern: '^-?[0-9]+$' }
+        profiles: { type: string, pattern: '^-?[0-9]+$' }
+        messages: { type: string, pattern: '^-?[0-9]+$' }
     BandeenarFee:
       type: object
       additionalProperties: false
