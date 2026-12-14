@@ -130,7 +130,7 @@ paths:
       tags:
       - Bandeenar
       operationId: getBandeenarQuote
-      description: Returns current fees for the authenticated viewer. With a personId, returns profile-view fees. With a roomId, returns shared message and response fees. Without a target, returns the two response fee components. This read does not charge or open a view. Wallet-exempt callers receive zero fees.
+      description: Returns current fees for the authenticated viewer. With a personId, returns profile-view fees. Confirmed Connections and Partners have a free personal view but pay the collected-notes fee. With a roomId, returns shared message and response fees. Without a target, returns the two response fee components. This read does not charge or open a view. Wallet-exempt callers receive zero fees.
       parameters:
       - name: personId
         in: query
@@ -394,7 +394,8 @@ paths:
       - Bandeenar
       operationId: openBandeenarNotes
       description: 'Conscious opening of another active user collected notes: fixed
-        PROFILE_VIEW fee. Own notes and public basics are free. Tabs, pagination,
+        PROFILE_VIEW fee, including for confirmed Connections and Partners. Own
+        notes are free. Tabs, pagination,
         refresh and note change events reuse this access without another charge; no
         charge on GET/prefetch. Initiator pays, owner exempt. Other note reads require
         current subject access. Selecting the notes destination starts paid access
