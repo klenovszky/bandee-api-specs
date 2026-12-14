@@ -125,6 +125,38 @@ paths:
         '503':
           description: Safe authenticated application problem; no-store
           content: *id001
+  /api/bandeenar/quote:
+    get:
+      tags:
+      - Bandeenar
+      operationId: getBandeenarQuote
+      description: Returns current fees for the authenticated viewer. With a personId, returns profile and direct-message fees. With a roomId, returns shared message and response fees. Without a target, returns the two response fee components. This read does not charge or open a view. Wallet-exempt callers receive zero fees.
+      parameters:
+      - name: personId
+        in: query
+        schema: { type: string, format: uuid }
+      - name: roomId
+        in: query
+        schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Fee snapshot; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BandeenarQuote'
+        '400':
+          description: At most one target may be specified
+          content: *id001
+        '401':
+          description: Authentication required
+          content: *id001
+        '403':
+          description: Access denied
+          content: *id001
+        '404':
+          description: Target unavailable to the caller
+          content: *id001
   /api/bandeenar/navigation:
     get:
       tags:
@@ -517,6 +549,17 @@ components:
           additionalProperties:
             type: string
             pattern: '^-?[0-9]+$'
+    BandeenarQuote:
+      type: object
+      additionalProperties: false
+      description: Nonnegative Bandeenar amounts in the caller's current context.
+      properties:
+        responseLengthFee: { type: string, pattern: '^[0-9]+$' }
+        responseStyleFee: { type: string, pattern: '^[0-9]+$' }
+        responsePreferencesVersion: { type: integer, format: int64, minimum: 0 }
+        messageFee: { type: string, pattern: '^[0-9]+$' }
+        personalFee: { type: string, pattern: '^[0-9]+$' }
+        notesFee: { type: string, pattern: '^[0-9]+$' }
     BandeenarFee:
       type: object
       additionalProperties: false

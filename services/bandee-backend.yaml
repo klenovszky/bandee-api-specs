@@ -24,6 +24,8 @@ paths:
     $ref: ./bandeenar.yaml#/paths/~1api~1bandeenar~1entries
   /api/bandeenar/tariff:
     $ref: ./bandeenar.yaml#/paths/~1api~1bandeenar~1tariff
+  /api/bandeenar/quote:
+    $ref: ./bandeenar.yaml#/paths/~1api~1bandeenar~1quote
   /api/bandeenar/navigation:
     $ref: ./bandeenar.yaml#/paths/~1api~1bandeenar~1navigation
   /api/bandeenar/activity:
