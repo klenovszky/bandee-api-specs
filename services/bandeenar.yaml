@@ -559,6 +559,10 @@ components:
         responseStyleFee: { type: string, pattern: '^[0-9]+$' }
         responsePreferencesVersion: { type: integer, format: int64, minimum: 0 }
         messageFee: { type: string, pattern: '^[0-9]+$' }
+        messageTier:
+          type: string
+          enum: [PARTNER, STRANGER]
+          description: The recipient tier for a shared message, independent of the configured fee.
         personalFee: { type: string, pattern: '^[0-9]+$' }
         notesFee: { type: string, pattern: '^[0-9]+$' }
     BandeenarFee:
