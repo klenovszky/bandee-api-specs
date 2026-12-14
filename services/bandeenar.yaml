@@ -511,6 +511,12 @@ components:
         responses: { type: string, pattern: '^-?[0-9]+$' }
         profiles: { type: string, pattern: '^-?[0-9]+$' }
         messages: { type: string, pattern: '^-?[0-9]+$' }
+        breakdown:
+          type: object
+          description: Net spending by subcategory over the same ledger interval. Omitted subcategories in a returned breakdown have zero spending.
+          additionalProperties:
+            type: string
+            pattern: '^-?[0-9]+$'
     BandeenarFee:
       type: object
       additionalProperties: false
