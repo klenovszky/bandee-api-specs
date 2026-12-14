@@ -77,7 +77,7 @@ paths:
     post:
       tags: [ProfileBasics]
       operationId: openPublicProfileBasics
-      description: Open the personal view once per operation ID and return authorized profile basics. The charge and response data are selected in the same transaction. CSRF required.
+      description: Open the personal view once per operation ID and return authorized profile basics. Confirmed Connections and Partners are free. Paid openings require a balance covering the full PROFILE_PERSONAL fee. The charge and response data are selected in the same transaction. CSRF required.
       parameters:
         - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
