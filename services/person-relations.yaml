@@ -2,6 +2,8 @@ openapi: 3.0.3
 info:
   title: Bandee Person Relations
   version: 1.18.0
+# Personal blocks are enforced on the server for the authenticated viewer, including direct IDs, paging, counts and nested identities. Hidden identity data is not returned.
+
 paths:
   /api/people/{targetId}/relations/mine:
     parameters:

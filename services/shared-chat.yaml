@@ -1231,6 +1231,9 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        identityHidden:
+          type: boolean
+          description: "True when the current viewer may read retained content but not this identity. userId and personal picture are omitted; id is an opaque viewer-scoped placeholder and cannot authorize commands."
         historySharingAvailable:
           type: boolean
           default: false
@@ -1300,6 +1303,9 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        communicationBlocked:
+          type: boolean
+          description: "True when a personal block prevents new communication. Existing single history remains readable; group removal is permanent until a new explicit admission after unblock."
         historySharingAvailable:
           type: boolean
           default: false

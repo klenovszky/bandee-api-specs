@@ -93,6 +93,9 @@ components:
       additionalProperties: false
       required: [displayName]
       properties:
+        identityHidden:
+          type: boolean
+          description: "True when the reactor identity is hidden from the viewer. Name and picture use an anonymous placeholder, and userId is omitted."
         userId: {type: string, format: uuid}
         displayName: {type: string}
         picture: {type: string}

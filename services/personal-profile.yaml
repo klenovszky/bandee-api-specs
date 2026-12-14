@@ -3,6 +3,8 @@ info:
   title: Bandee Personal Profile
   version: 2.1.0
   description: Published self-reported information, visible only to active authenticated accounts.
+# Personal blocks are enforced on the server for the authenticated viewer, including direct IDs, paging, counts and nested identities. Hidden identity data is not returned.
+
 paths:
   /api/people/{userId}/personal-profile/changes:
     get:
