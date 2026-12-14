@@ -2,8 +2,7 @@ openapi: 3.0.3
 info:
   title: Bandee Public Profile Basics
   version: 1.2.0
-  description: Structured self-reported public basics, distinct from private account data and collected notes.
-# Personal blocks are enforced on the server for the authenticated viewer, including direct IDs, paging, counts and nested identities. Hidden identity data is not returned.
+  description: Structured self-reported public basics, distinct from private account data and collected notes. Personal blocks are enforced for the authenticated viewer, including direct IDs, paging, counts and nested public identities. Retained private outgoing block records remain available for unblock.
 
 paths:
   /api/profile/activity:

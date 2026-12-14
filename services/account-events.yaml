@@ -16,7 +16,7 @@ paths:
         list and unread count. Relations invalidates the caller's or optional watched target's
         relation capacity. Changes are delivered after commit, including cancellation, read,
         dismissal and preference changes. Refresh on ready to recover missed events after reconnect.
-        The content-free visibility event invalidates cached people, profiles, chat identities, invitations and notifications after a personal block or unblock. Heartbeat comments do not request data refreshes. Cache-Control no-store; buffering disabled.
+        The content-free visibility event invalidates cached people, profiles, chat identities, invitations and notifications after a personal block or unblock. Ready and visibility frames carry the viewer's monotonic visibility revision as their SSE id so initial connection and reconnect also invalidate stale identity projections. Heartbeat comments do not request data refreshes. Cache-Control no-store; buffering disabled.
       parameters:
       - name: targetId
         in: query

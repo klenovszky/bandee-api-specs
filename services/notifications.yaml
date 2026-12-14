@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Bandee In-App Notifications
   version: 1.0.0
-# Personal blocks are enforced on the server for the authenticated viewer, including direct IDs, paging, counts and nested identities. Hidden identity data is not returned.
+  description: Personal blocks are enforced for the authenticated viewer, including direct IDs, paging, counts and nested public identities. Retained private outgoing block records remain available for unblock.
 
 paths:
   /api/notifications/preferences:

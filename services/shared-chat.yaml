@@ -2,7 +2,7 @@ openapi: "3.0.3"
 info:
   title: "Bandee Shared Chat"
   version: "1.0.0"
-  description: "Membership epochs isolate history. All writes require session-bound CSRF. The sender is always the authenticated account. Bandee output is visible only to authorized original recipients. Read-only streams never dispatch or cancel paid work. Responses are no-store."
+  description: "Membership epochs isolate history. All writes require session-bound CSRF. The sender is always the authenticated account. Bandee output is visible only to authorized original recipients. Read-only streams never dispatch or cancel paid work. Responses are no-store. Personal blocks prevent sending, invitations and joint admission in either direction. A blocked viewer retains anonymous single history with unchanged text. The blocked account is removed from common groups; unblock does not restore group membership. Identity projections are viewer-specific, including replies, reactions and read receipts."
 paths:
   /api/shared/conversations:
     get:
