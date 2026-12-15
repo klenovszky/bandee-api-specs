@@ -54,6 +54,19 @@ components:
         stage: { $ref: '../shared/failures.yaml#/components/schemas/FailureStage' }
         release: { type: string, maxLength: 100, pattern: '^[a-zA-Z0-9._:-]{1,100}$' }
         requestId: { type: string, format: uuid, description: Untrusted observation only; never proof of ownership }
+        httpStatus: { type: integer, minimum: 100, maximum: 599 }
+        exceptionChain:
+          type: array
+          maxItems: 6
+          description: Allowlisted exception classes only, without messages or arbitrary names.
+          items:
+            type: string
+            enum: [Error, TypeError, RangeError, ReferenceError, SyntaxError, URIError, EvalError, AggregateError, ApiError, ApiHttpError, FetchError, AbortError]
+        locations:
+          type: array
+          maxItems: 10
+          description: Application source basenames and line/column numbers only. No URLs, directories, query strings or exception text.
+          items: { type: string, maxLength: 180, pattern: '^at application\([A-Za-z0-9_.$-]+\.(vue|js|mjs|ts):[0-9]{1,9}:[0-9]{1,9}\)$' }
     BrowserFailureReceipt:
       type: object
       additionalProperties: false
