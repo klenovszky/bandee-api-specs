@@ -63,7 +63,7 @@ paths:
     get:
       tags: [ProfileBasics]
       operationId: getPublicProfileBasics
-      description: Active authenticated reader and active target required. Read never charges. During Bandeenar accounting, readers without profile access receive only notes availability.
+      description: Active authenticated reader and active target required. Read never charges. During Bandeenar accounting, readers without profile access receive gender, birth date and notes availability for free avatar hints; last activity still requires profile access.
       parameters:
         - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
