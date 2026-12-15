@@ -50,6 +50,9 @@ components:
         severity: { $ref: '../shared/failures.yaml#/components/schemas/FailureSeverity' }
         outcome: { $ref: '../shared/failures.yaml#/components/schemas/FailureOutcome' }
         code: { $ref: '../shared/failures.yaml#/components/schemas/FailureCode' }
+        kind: { $ref: '../shared/failures.yaml#/components/schemas/FailureKind' }
+        stage: { $ref: '../shared/failures.yaml#/components/schemas/FailureStage' }
+        release: { type: string, maxLength: 100, pattern: '^[a-zA-Z0-9._:-]{1,100}$' }
         requestId: { type: string, format: uuid, description: Untrusted observation only; never proof of ownership }
     BrowserFailureReceipt:
       type: object
