@@ -80,6 +80,11 @@ components:
       properties:
         id: { type: string, format: uuid }
         displayName: { type: string }
+        ownContact:
+          type: string
+          enum: [BLOCKED, NEUTRAL, FAVORITE, MATCH]
+          readOnly: true
+          description: The authenticated viewer's saved contact classification of this person. Included only in the people directory when selected. Omitted for an unset classification. Never exposes another viewer's classification.
         hasNotes:
           type: boolean
           readOnly: true
