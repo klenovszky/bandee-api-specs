@@ -984,11 +984,12 @@ paths:
       operationId: shareSharedHistory
       summary: Share retained room history with one current membership
       description: >-
-        Any eligible non-dormant current member may grant retained non-deleted history
+        Any eligible non-dormant current member may grant only their own accessible retained non-deleted history
         to exactly one required targetMemberId for an eligible non-dormant current human membership
         in this room. Other memberships and future membership epochs remain unchanged.
         The caller cannot grant history to their own membership (403 FORBIDDEN).
-        Deleted messages are never restored. Client operation identity includes the target.
+        Pre-join, cleared and caller-hidden messages are excluded from newly granted access.
+        Existing target access is preserved. Deleted messages are never restored. Client operation identity includes the target.
         Membership and grants are locked atomically. Publishes ROOM_CHANGED.
         Never starts or replays AI work or profile extraction.
       security:
@@ -1237,7 +1238,7 @@ components:
         historySharingAvailable:
           type: boolean
           default: false
-          description: This eligible current non-dormant membership of another user lacks retained non-deleted history. Always false for the caller.
+          description: This eligible current non-dormant membership of another user lacks retained non-deleted history accessible to the caller. Always false for the caller.
         id:
           type: "string"
           format: "uuid"
@@ -1309,7 +1310,7 @@ components:
         historySharingAvailable:
           type: boolean
           default: false
-          description: At least one eligible non-dormant current member other than the caller lacks retained non-deleted history. Any current member may share it with another member.
+          description: At least one eligible non-dormant current member other than the caller lacks retained non-deleted history accessible to the caller. Only the caller's accessible history may be shared.
         lastMessage:
           type: string
           maxLength: 240
