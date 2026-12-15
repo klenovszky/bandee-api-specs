@@ -5,6 +5,36 @@ info:
   description: Personal blocks are enforced for the authenticated viewer, including direct IDs, paging, counts and nested public identities. Retained private outgoing block records remain available for unblock.
 
 paths:
+  /api/people/{targetId}/relations/incoming/{relationType}:
+    delete:
+      tags: [PersonRelations]
+      operationId: rejectPersonRelation
+      summary: Reject an incoming pending connection or partner request
+      description: >-
+        Active authenticated recipient and CSRF required. Only the incoming current unilateral
+        selection is removed. Confirmed and former relations and unrelated classifications remain.
+        The sender relation version must match; stale retries return 409 and cannot reject a new request.
+        Publishes relation and notification changes atomically. Sends REJECTED notification only
+        when enabled by the sender. Removes the original request notification. No charge or AI work.
+      security:
+      - browserSession: []
+      parameters:
+      - {name: targetId, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: relationType, in: path, required: true, schema: {type: string, enum: [CONNECTION, PARTNER]}}
+      - {name: version, in: query, required: true, schema: {type: integer, format: int64, minimum: 0}}
+      - {name: X-CSRF-TOKEN, in: header, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Current caller relation after rejection
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PersonRelation'}
+        '400': {$ref: './people.yaml#/components/responses/Failure'}
+        '401': {$ref: './people.yaml#/components/responses/Failure'}
+        '403': {$ref: './people.yaml#/components/responses/Failure'}
+        '404': {$ref: './people.yaml#/components/responses/Failure'}
+        '409': {$ref: './people.yaml#/components/responses/Failure'}
+
   /api/people/{targetId}/relations/mine:
     parameters:
     - &id001
@@ -427,6 +457,13 @@ components:
       - targetId
       - sourceName
       properties:
+        reciprocalVersion:
+          type: integer
+          format: int64
+          minimum: 0
+          readOnly: true
+          description: Current incoming relation version for rejecting a pending request; zero when absent.
+
         sourcePicture:
           type: string
           readOnly: true

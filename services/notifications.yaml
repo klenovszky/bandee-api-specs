@@ -176,12 +176,12 @@ components:
         relationType: { type: string, enum: [CONNECTION, PARTNER] }
         createdAt: { type: string, format: date-time }
         read: { type: boolean }
-        status: { type: string, enum: [PENDING, CONFIRMED, WITHDRAWN] }
+        status: { type: string, enum: [PENDING, CONFIRMED, WITHDRAWN, REJECTED] }
     RelationNotificationEvent:
       type: object
       required: [event, type]
       properties:
-        event: { type: string, enum: [REQUEST, ACCEPTED, WITHDRAWN] }
+        event: { type: string, enum: [REQUEST, ACCEPTED, WITHDRAWN, REJECTED] }
         type: { type: string, enum: [CONNECTION, PARTNER] }
     NotificationsPage:
       type: object

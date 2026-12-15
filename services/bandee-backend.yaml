@@ -38,6 +38,8 @@ paths:
     $ref: ./bandeenar.yaml#/paths/~1api~1admin~1users~1{userId}~1bandeenar~1entries
   /api/people/{userId}/personal-profile/access:
     $ref: ./bandeenar.yaml#/paths/~1api~1people~1{userId}~1personal-profile~1access
+  /api/people/{targetId}/relations/incoming/{relationType}:
+    $ref: ./person-relations.yaml#/paths/~1api~1people~1{targetId}~1relations~1incoming~1{relationType}
   /api/people/{targetId}/relations/mine:
     $ref: ./person-relations.yaml#/paths/~1api~1people~1{targetId}~1relations~1mine
   /api/people/{targetId}/relations/connections:
