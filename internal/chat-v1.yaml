@@ -580,6 +580,8 @@ components:
             - INTERNAL_ERROR
         message:
           type: string
+        failure:
+          $ref: '../shared/failures.yaml#/components/schemas/FailureMetadata'
         requestId:
           type: string
           format: uuid

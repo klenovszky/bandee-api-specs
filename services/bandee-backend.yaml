@@ -61,22 +61,7 @@ paths:
   /api/admin/users/deletion:
     $ref: ./admin-users.yaml#/paths/~1api~1admin~1users~1deletion
   /api/diagnostics/browser-failures:
-    post:
-      tags: [BrowserDiagnostics]
-      operationId: reportBrowserFailure
-      description: Record a bounded, client-reported failure category for an active session.
-      parameters:
-        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
-        - name: kind
-          in: query
-          required: true
-          schema: { type: string, enum: [SCRIPT, PROMISE, NETWORK, STREAM, VIEW] }
-      responses:
-        '204': { description: Report processed }
-        '400': { description: Invalid category }
-        '401': { description: Session required }
-        '403': { description: Access denied }
-        '429': { description: Report limit reached }
+    $ref: ./browser-failures.yaml#/paths/~1api~1diagnostics~1browser-failures
   /api/profile/basics:
     $ref: ./profile-basics.yaml#/paths/~1api~1profile~1basics
   /api/profile/activity:
