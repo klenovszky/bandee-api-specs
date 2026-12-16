@@ -154,9 +154,11 @@ paths:
       tags:
       - PeoplePreferences
       operationId: recordSeenPeople
-      description: Own active viewer only. Idempotently records actual displayed members
-        of the supplied own generation. No relation/preference change, no immediate
-        generation invalidation, no fee. Only committed acknowledgements count.
+      description: Own active viewer only. Idempotently acknowledges a successfully opened
+        public profile, never a merely displayed directory row. All subjects must remain
+        visible to the caller. The optional own generation additionally validates membership.
+        No relation/preference change, no immediate generation invalidation, no fee.
+        Only committed acknowledgements count.
       parameters:
       - *id002
       responses:
@@ -310,10 +312,12 @@ components:
       type: object
       additionalProperties: false
       required:
-      - generationId
       - personIds
       properties:
-        generationId: *id003
+        generationId:
+          type: string
+          format: uuid
+          description: Optional directory generation for membership validation. Omit when acknowledging a successfully opened public profile. Listing or displaying a directory row is not a seen acknowledgement.
         personIds:
           type: array
           maxItems: 50

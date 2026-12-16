@@ -772,6 +772,7 @@ paths:
         - "SharedChat"
       operationId: "sendSharedMessage"
       summary: "Send an idempotent human message and optionally ask Bandee"
+      description: In a direct conversation with an identified recipient, the sender must first acknowledge opening that recipient's public profile. An unseen recipient rejects a new message with FORBIDDEN before storage or charging. A committed operation replay retains its original result.
       security:
         -
           browserSession: []
