@@ -1578,6 +1578,11 @@ components:
       type: object
       additionalProperties: false
       properties:
+        kind:
+          type: string
+          default: GENERAL
+          enum: [GENERAL, ACQUAINTANCE_FILTER, ACQUAINTANCE_SORT, DISCOVERY_FILTER, DISCOVERY_SORT]
+          description: Immutable own conversation purpose. Older conversations are GENERAL.
         lastMessage:
           type: string
           maxLength: 240

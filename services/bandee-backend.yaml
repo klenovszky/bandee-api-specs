@@ -4,6 +4,16 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/people/preferences/{kind}:
+    $ref: ./people-preferences.yaml#/paths/~1api~1people~1preferences~1{kind}
+  /api/people/preferences/{kind}/conversation:
+    $ref: ./people-preferences.yaml#/paths/~1api~1people~1preferences~1{kind}~1conversation
+  /api/people/preferences/{kind}/apply:
+    $ref: ./people-preferences.yaml#/paths/~1api~1people~1preferences~1{kind}~1apply
+  /api/people/directory:
+    $ref: ./people-preferences.yaml#/paths/~1api~1people~1directory
+  /api/people/seen:
+    $ref: ./people-preferences.yaml#/paths/~1api~1people~1seen
   /api/account/events:
     $ref: ./account-events.yaml#/paths/~1api~1account~1events
   /api/profile/response-preferences:

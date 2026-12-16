@@ -1,0 +1,289 @@
+openapi: 3.0.3
+info:
+  title: Bandee People Preferences
+  version: 1.0.0
+paths:
+  /api/people/preferences/{kind}:
+    get:
+      tags:
+      - PeoplePreferences
+      operationId: getPeoplePreference
+      description: Active own account only. No-store. No provider call or separate
+        fee.
+      parameters:
+      - &id001
+        name: kind
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/PeoplePreferenceKind'
+      responses:
+        '200':
+          description: Authoritative own result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeoplePreferenceState'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+  /api/people/preferences/{kind}/conversation:
+    post:
+      tags:
+      - PeoplePreferences
+      operationId: openPeoplePreferenceConversation
+      description: CSRF and active own account. Ensures exactly one own conversation
+        of this immutable preference kind. No model call or fee. Reopening continues
+        it. Deletion retains active preference but removes its proposal.
+      parameters:
+      - *id001
+      - &id002
+        name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Authoritative own result
+          content:
+            application/json:
+              schema:
+                $ref: ./chat-v1.yaml#/components/schemas/Conversation
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+  /api/people/preferences/{kind}/apply:
+    post:
+      tags:
+      - PeoplePreferences
+      operationId: applyPeoplePreference
+      description: Atomically applies only the latest complete server proposal with
+        matching baseVersion. Until commit the previous preference remains active.
+        Same operationId and payload replay returns original result; changed payload
+        conflicts. Reject during another request. No AI, relation change or separate
+        fee.
+      parameters:
+      - *id001
+      - *id002
+      responses:
+        '200':
+          description: Authoritative own result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeoplePreferenceState'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyPeoplePreference'
+  /api/people/directory:
+    get:
+      tags:
+      - PeoplePreferences
+      operationId: listPreferencePeople
+      description: Own list from active filter/sort. Stable server generation retains
+        seen-selection while paging. Live visibility and relation versions invalidate
+        stale generations. Default discovery unseen and no own sympathy. No AI matching
+        in this release. No fee.
+      parameters:
+      - name: list
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - ACQUAINTANCE
+          - DISCOVERY
+      - name: generationId
+        in: query
+        schema: &id003
+          type: string
+          format: uuid
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Authoritative own result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeoplePreferenceDirectory'
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+  /api/people/seen:
+    post:
+      tags:
+      - PeoplePreferences
+      operationId: recordSeenPeople
+      description: Own active viewer only. Idempotently records actual displayed members
+        of the supplied own generation. No relation/preference change, no immediate
+        generation invalidation, no fee. Only committed acknowledgements count.
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: Authoritative own result
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '400':
+          $ref: '#/components/responses/Failure'
+        '401':
+          $ref: '#/components/responses/Failure'
+        '403':
+          $ref: '#/components/responses/Failure'
+        '404':
+          $ref: '#/components/responses/Failure'
+        '409':
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeenPeople'
+components:
+  schemas:
+    PeoplePreferenceKind:
+      type: string
+      enum:
+      - ACQUAINTANCE_FILTER
+      - ACQUAINTANCE_SORT
+      - DISCOVERY_FILTER
+      - DISCOVERY_SORT
+    PeoplePreferenceDefinition:
+      type: object
+      additionalProperties: false
+      required:
+      - sympathy
+      - seen
+      - nameOrder
+      properties:
+        sympathy:
+          type: string
+          enum:
+          - SET
+          - UNSET
+          - ANY
+        seen:
+          type: string
+          enum:
+          - UNSEEN
+          - SEEN
+          - ANY
+        nameOrder:
+          type: string
+          enum:
+          - ASC
+          - DESC
+    PeoplePreferenceState:
+      type: object
+      additionalProperties: false
+      required:
+      - kind
+      - version
+      - active
+      properties:
+        kind:
+          $ref: '#/components/schemas/PeoplePreferenceKind'
+        version: &id004
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 9007199254740991
+        active:
+          $ref: '#/components/schemas/PeoplePreferenceDefinition'
+        proposalId: *id003
+        proposal:
+          $ref: '#/components/schemas/PeoplePreferenceDefinition'
+        proposalVersion: *id004
+    ApplyPeoplePreference:
+      type: object
+      additionalProperties: false
+      required:
+      - proposalId
+      - baseVersion
+      - operationId
+      properties:
+        proposalId: *id003
+        baseVersion: *id004
+        operationId: *id003
+    PeoplePreferenceDirectory:
+      type: object
+      additionalProperties: false
+      required:
+      - generationId
+      - items
+      - total
+      properties:
+        generationId: *id003
+        items:
+          type: array
+          items:
+            $ref: ./people.yaml#/components/schemas/PersonSummary
+        total:
+          type: integer
+          minimum: 0
+        nextOffset:
+          type: integer
+          minimum: 0
+    SeenPeople:
+      type: object
+      additionalProperties: false
+      required:
+      - generationId
+      - personIds
+      properties:
+        generationId: *id003
+        personIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          items: *id003
+  responses:
+    Failure:
+      description: Safe own-account validation, not-found or version conflict
+      content:
+        application/json:
+          schema:
+            $ref: ./chat-v1.yaml#/components/schemas/Problem
