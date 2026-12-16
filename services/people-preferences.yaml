@@ -9,7 +9,9 @@ paths:
       - PeoplePreferences
       operationId: getPeoplePreference
       description: Active own account only. No-store. No provider call or separate
-        fee.
+        fee. Complete validated preference dialogue results become active automatically
+        during successful answer finalization. Clarification, failure and stale base
+        versions do not change the active preference. No separate confirmation is required.
       parameters:
       - &id001
         name: kind
@@ -72,7 +74,9 @@ paths:
       tags:
       - PeoplePreferences
       operationId: applyPeoplePreference
-      description: Atomically applies only the latest complete server proposal with
+      description: Compatibility endpoint for previously stored proposals. New dialogue
+        results are applied automatically on successful answer finalization.
+        Atomically applies only the latest complete server proposal with
         matching baseVersion. Until commit the previous preference remains active.
         Same operationId and payload replay returns original result; changed payload
         conflicts. Reject during another request. No AI, relation change or separate
