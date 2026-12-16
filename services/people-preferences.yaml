@@ -113,7 +113,7 @@ paths:
       - PeoplePreferences
       operationId: listPreferencePeople
       description: Own list from active filter/sort. Stable server generation retains
-        ordering while paging. Mandatory live membership: ACQUAINTANCE only seen people,
+        ordering while paging. Mandatory live membership requires ACQUAINTANCE only seen people,
         DISCOVERY only unseen people, independently of saved or model preferences.
         A seen/reset change invalidates affected generations. Default discovery has no own sympathy. No AI matching
         in this release. No fee.
