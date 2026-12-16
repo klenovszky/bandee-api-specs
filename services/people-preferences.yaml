@@ -216,6 +216,16 @@ components:
           enum:
           - ASC
           - DESC
+          description: Direction for the chosen sortBy key; retained field name for compatibility.
+        sortBy:
+          type: string
+          enum: [NAME, LAST_ACTIVITY]
+          default: NAME
+          description: >-
+            Sort key. Missing means NAME for previously saved definitions.
+            Initial unsaved list sort defaults to LAST_ACTIVITY with descending direction.
+            LAST_ACTIVITY uses the existing profile last-active timestamp, missing values last.
+            Filters must use NAME with ASC; this field cannot change a filter axis.
     PeoplePreferenceState:
       type: object
       additionalProperties: false
