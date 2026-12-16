@@ -4,6 +4,8 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/admin/users/{userId}/seen/reset:
+    $ref: ./admin-users.yaml#/paths/~1api~1admin~1users~1{userId}~1seen~1reset
   /api/people/preferences/{kind}:
     $ref: ./people-preferences.yaml#/paths/~1api~1people~1preferences~1{kind}
   /api/people/preferences/{kind}/conversation:

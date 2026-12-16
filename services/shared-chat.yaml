@@ -1305,6 +1305,10 @@ components:
       type: "object"
       additionalProperties: false
       properties:
+        profileViewRequired:
+          type: boolean
+          readOnly: true
+          description: The caller must open the identified direct recipient's public profile before sending a new message. Groups are exempt. Existing content remains readable. Independent of a personal communication block.
         communicationBlocked:
           type: boolean
           description: "True when a personal block prevents new communication. Existing single history remains readable; group removal is permanent until a new explicit admission after unblock."

@@ -3,6 +3,27 @@ info:
   title: Bandee owner user administration
   version: 1.0.1
 paths:
+  /api/admin/users/{userId}/seen/reset:
+    post:
+      tags: [AdminUsers]
+      operationId: resetAdminUserSeen
+      description: Active registered owner and CSRF required. Clears every viewer's seen acknowledgement of the exact target and invalidates their directory generations. Does not change the target's acknowledgements of others, profiles, relationships, messages or money. The operation UUID makes retry idempotent even if the target is viewed again. Groups remain exempt from direct-message seen requirements.
+      security: [{browserSession: []}]
+      parameters:
+        - {in: path, name: userId, required: true, schema: {type: string, format: uuid}}
+        - {in: header, name: X-CSRF-TOKEN, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ResetAdminUserSeen'}
+      responses:
+        '204': {description: Seen acknowledgements reset, or identical operation replay}
+        '400': {$ref: '#/components/responses/Problem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
   /api/admin/users:
     get:
       tags: [AdminUsers]
@@ -107,6 +128,12 @@ components:
         application/problem+json:
           schema: {$ref: './chat-v1.yaml#/components/schemas/Problem'}
   schemas:
+    ResetAdminUserSeen:
+      type: object
+      additionalProperties: false
+      required: [clientOperationId]
+      properties:
+        clientOperationId: {type: string, format: uuid}
     AdminUserSummary:
       type: object
       required: [id, displayName, kind, enabled, retired, owner, version]
