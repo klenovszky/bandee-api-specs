@@ -216,16 +216,40 @@ components:
           enum:
           - ASC
           - DESC
-          description: Direction for the chosen sortBy key; retained field name for compatibility.
+          description: Direction for the chosen sortBy key; retained field name for
+            compatibility.
         sortBy:
           type: string
-          enum: [NAME, LAST_ACTIVITY]
+          enum:
+          - NAME
+          - LAST_ACTIVITY
           default: NAME
-          description: >-
-            Sort key. Missing means NAME for previously saved definitions.
+          description: Sort key. Missing means NAME for previously saved definitions.
             Initial unsaved list sort defaults to LAST_ACTIVITY with descending direction.
-            LAST_ACTIVITY uses the existing profile last-active timestamp, missing values last.
-            Filters must use NAME with ASC; this field cannot change a filter axis.
+            LAST_ACTIVITY uses the existing profile last-active timestamp, missing
+            values last. Filters must use NAME with ASC; this field cannot change
+            a filter axis.
+        anyOf:
+          type: array
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/PeoplePreferenceGroup'
+          description: Additional AND constraint to legacy sympathy/seen. Groups are
+            OR alternatives, each group is AND. Empty means no additional static constraint.
+            For sort kinds must be empty.
+        orderBy:
+          type: array
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/PeoplePreferenceOrdering'
+          description: Ordered sort keys; empty uses legacy sortBy/nameOrder. Missing
+            values last in both directions. For filter kinds must be empty.
+        profileCriteria:
+          type: string
+          maxLength: 2000
+          description: Natural-language semantic criterion evaluated only on published
+            profile notes. Filter requires positive match; sort uses semantic relevance
+            before static keys. No target count or ad hoc search.
     PeoplePreferenceState:
       type: object
       additionalProperties: false
@@ -247,6 +271,11 @@ components:
         proposal:
           $ref: '#/components/schemas/PeoplePreferenceDefinition'
         proposalVersion: *id004
+        profileEvaluationStale:
+          type: boolean
+          description: The semantic evaluation needs a new explicit dialogue request
+            because source profiles or eligible identities changed. Never rerun paid
+            model calls on read/apply.
     ApplyPeoplePreference:
       type: object
       additionalProperties: false
@@ -290,6 +319,98 @@ components:
           maxItems: 50
           uniqueItems: true
           items: *id003
+    PeoplePreferenceField:
+      type: string
+      enum:
+      - NAME
+      - GENDER
+      - BIRTH_DATE
+      - AGE
+      - LAST_ACTIVITY
+      - HAS_NOTES
+      - PICTURE_KIND
+      - OWN_CONTACT
+      - RECEIVED_CONTACT
+      - OWN_TRUST
+      - RECEIVED_TRUST
+      - OWN_CLOSENESS
+      - RECEIVED_CLOSENESS
+      - OWN_ROMANTIC_ATTRACTION
+      - RECEIVED_ROMANTIC_ATTRACTION
+      - OWN_SEXUAL_ATTRACTION
+      - RECEIVED_SEXUAL_ATTRACTION
+      - OWN_TAGS
+      - RECEIVED_TAGS
+      - OWN_RELATIONS
+      - RECEIVED_RELATIONS
+      - CONFIRMED_RELATIONS
+      - OWN_EX_RELATIONS
+      - RECEIVED_EX_RELATIONS
+      - SEEN
+      - HAS_PARTNER
+      - PARTNER_AGE
+      - PARTNER_GENDER
+      description: Only allowlisted visible profile data and viewer-relative relations.
+        Never credentials, financial data, hidden legacy sympathy or third-party CONNECTION
+        identities.
+    PeoplePreferenceCondition:
+      type: object
+      additionalProperties: false
+      required:
+      - field
+      - operator
+      properties:
+        field:
+          $ref: '#/components/schemas/PeoplePreferenceField'
+        operator:
+          type: string
+          enum:
+          - EQ
+          - NE
+          - IN
+          - NOT_IN
+          - CONTAINS
+          - GTE
+          - LTE
+          - GT
+          - LT
+          - IS_SET
+          - IS_UNSET
+        values:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 120
+      description: Values have field-dependent strict types encoded as strings. Unknown
+        values never match comparisons (including NE/NOT_IN); IS_UNSET explicitly
+        selects missing data.
+    PeoplePreferenceGroup:
+      type: object
+      additionalProperties: false
+      required:
+      - all
+      properties:
+        all:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/PeoplePreferenceCondition'
+    PeoplePreferenceOrdering:
+      type: object
+      additionalProperties: false
+      required:
+      - field
+      - direction
+      properties:
+        field:
+          $ref: '#/components/schemas/PeoplePreferenceField'
+        direction:
+          type: string
+          enum:
+          - ASC
+          - DESC
   responses:
     Failure:
       description: Safe own-account validation, not-found or version conflict
