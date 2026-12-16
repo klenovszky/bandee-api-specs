@@ -113,8 +113,9 @@ paths:
       - PeoplePreferences
       operationId: listPreferencePeople
       description: Own list from active filter/sort. Stable server generation retains
-        seen-selection while paging. Live visibility and relation versions invalidate
-        stale generations. Default discovery unseen and no own sympathy. No AI matching
+        ordering while paging. Mandatory live membership: ACQUAINTANCE only seen people,
+        DISCOVERY only unseen people, independently of saved or model preferences.
+        A seen/reset change invalidates affected generations. Default discovery has no own sympathy. No AI matching
         in this release. No fee.
       parameters:
       - name: list
@@ -212,6 +213,10 @@ components:
           - UNSET
           - ANY
         seen:
+          description: Mandatory list boundary for filters. ACQUAINTANCE_FILTER requires SEEN,
+            DISCOVERY_FILTER requires UNSEEN; it cannot be changed through dialogue or nested
+            SEEN conditions. Sort definitions retain the neutral ANY value. Older stored
+            filter values are projected to the mandatory value without changing saved data.
           type: string
           enum:
           - UNSEEN
