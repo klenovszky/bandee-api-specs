@@ -42,8 +42,12 @@ paths:
       - PeoplePreferences
       operationId: openPeoplePreferenceConversation
       description: CSRF and active own account. Ensures exactly one own conversation
-        of this immutable preference kind. No model call or fee. Reopening continues
-        it. Deletion retains active preference but removes its proposal.
+        per people list, jointly editing filtering and ordering. Both ACQUAINTANCE
+        kinds resolve to ACQUAINTANCE_FILTER and both DISCOVERY kinds resolve to
+        DISCOVERY_FILTER. SORT kinds remain compatibility aliases, never separate
+        new conversations. No model call or fee. Reopening continues it. Complete
+        dialogue results can change either or both axes atomically; unrequested
+        settings remain unchanged. Deletion retains both active preferences.
       parameters:
       - *id001
       - &id002
