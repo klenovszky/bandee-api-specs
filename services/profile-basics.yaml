@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Public Profile Basics
-  version: 1.3.0
+  version: 1.4.0
   description: Structured self-reported public basics, distinct from private account data and collected notes. Personal blocks are enforced for the authenticated viewer, including direct IDs, paging, counts and nested public identities. Retained private outgoing block records remain available for unblock.
 
 paths:
@@ -55,6 +55,11 @@ paths:
       description: >-
         Active caller only, including active guest accounts. CSRF required. Replaces gender and birth date atomically.
         Optional residence replaces the selected settlement and district; omit it to preserve the saved residence.
+        Optional introduction replaces the public plain-text introduction (maximum 2000 Unicode code points);
+        omit it to preserve it, or send an empty string to clear it. Introduction-only edits have no cooldown.
+        A changed nonempty introduction is submitted to the existing AI notes pipeline only while collection
+        and profile processing are enabled. Replays and unchanged values do not submit it again.
+        Introduction remains public independently of collection and follows residence profile access rules.
         An empty residence object clears it. Residence-only edits are always allowed, do not initialize or consume
         the gender/birth-date cooldown, and use the same version and operation receipt for atomic concurrency control.
         Residence IDs must exist in the bundled catalog and the district must belong to the selected city.
@@ -171,6 +176,7 @@ components:
         gender: { $ref: '#/components/schemas/ProfileGender' }
         birthDate: { type: string, format: date }
         residence: { $ref: '#/components/schemas/ProfileResidence' }
+        introduction: { type: string, maxLength: 2000, description: Public plain-text introduction; omitted from free avatar hints without profile access. }
         lastActiveAt:
           type: string
           format: date-time
@@ -208,5 +214,6 @@ components:
           description: One of MALE, FEMALE or NEITHER; null clears the value.
         birthDate: { type: string, format: date, nullable: true }
         residence: { $ref: '#/components/schemas/ProfileResidenceInput' }
+        introduction: { type: string, maxLength: 2000, description: Omit to preserve; empty string clears. Independent of gender and birth-date cooldown. }
         version: { type: integer, format: int64, minimum: 0 }
         clientOperationId: { type: string, format: uuid }
