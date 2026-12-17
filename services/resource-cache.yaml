@@ -15,10 +15,10 @@ components:
         At most 512 resource scopes registered by previously authorized cacheable reads.
         Scopes never grant access. The server validates current visibility, ownership,
         membership and history boundaries. Unavailable scopes have revision -1.
-        Supported global scopes are directory_public, directory_membership, policy and catalog. Account scopes
+        Supported global scopes are directory_public, directory_membership, directory_activity, policy and catalog. Account scopes
         session, private, shared, wallet, navigation, directory, preferences, settings and
         notifications require the caller UUID. Profile, relations and notes scopes require
-        a visible person UUID. Room, messages and members scopes require a current room
+        a visible person UUID. Room, messages, members and readers scopes require a current room
         membership. Conversation and private_message scopes require ownership; shared_message
         scopes require current membership and a visible history boundary.
       schema:
