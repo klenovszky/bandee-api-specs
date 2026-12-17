@@ -214,6 +214,6 @@ components:
           description: One of MALE, FEMALE or NEITHER; null clears the value.
         birthDate: { type: string, format: date, nullable: true }
         residence: { $ref: '#/components/schemas/ProfileResidenceInput' }
-        introduction: { type: string, maxLength: 2000, description: Omit to preserve; empty string clears. Independent of gender and birth-date cooldown. }
+        introduction: { type: string, maxLength: 2000, x-code-point-length: true, description: Omit to preserve; empty string clears. Independent of gender and birth-date cooldown. }
         version: { type: integer, format: int64, minimum: 0 }
         clientOperationId: { type: string, format: uuid }
