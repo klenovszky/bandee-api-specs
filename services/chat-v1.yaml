@@ -2205,6 +2205,13 @@ components:
           description: >-
             VOICE_REVIEW checks typed or recognized text before chat submission; FIRST_TITLE only generates a
             title for a saved first message.
+        membershipId:
+          type: string
+          format: uuid
+          description: >-
+            Required only for shared speech-review creation and discard; forbidden for private analysis.
+            Identifies the caller's current active membership, never another participant. The shared
+            endpoints accept VOICE_REVIEW with SPEECH (or omitted inputKind) only and never generate titles.
         inputKind:
           type: string
           enum:
@@ -2262,6 +2269,19 @@ components:
             A model-assisted estimate, not proof of recognition accuracy. Short contextually meaningful
             replies are valid. Ambiguity, uncertain terms or possible meaning changes require REVIEW and stop
             automatic submission.
+        completion:
+          type: string
+          readOnly: true
+          enum:
+            - COMPLETE
+            - INCOMPLETE
+            - UNCERTAIN
+          description: >-
+            Meaning-based completeness and intelligibility of the original speech utterance, assessed in
+            the same model call as correction. Required by current speech-review revisions. Absent for
+            historical results, typed review and FIRST_TITLE. Automatic speech submission requires both
+            ACCEPT and COMPLETE; absent, incomplete or uncertain completion requires manual review.
+            Never automatically request another analysis to resolve an incomplete or uncertain result.
         reviewReason:
           type: string
           enum:

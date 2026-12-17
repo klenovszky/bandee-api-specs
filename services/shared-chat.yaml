@@ -4,6 +4,244 @@ info:
   version: "1.0.0"
   description: "Membership epochs isolate history. All writes require session-bound CSRF. The sender is always the authenticated account. Bandee output is visible only to authorized original recipients. Read-only streams never dispatch or cancel paid work. Responses are no-store. Personal blocks prevent sending, invitations and joint admission in either direction. A blocked viewer retains anonymous single history with unchanged text. The blocked account is removed from common groups; unblock does not restore group membership. Identity projections are viewer-specific, including replies, reactions and read receipts."
 paths:
+  /api/shared/conversations/{conversationId}/input-analyses:
+    post:
+      operationId: createSharedInputAnalysis
+      tags:
+        - SharedChat
+      summary: Accept one private speech review for the current shared membership
+      description: >-
+        Requires the caller's current active membershipId, VOICE_REVIEW and SPEECH (or omitted inputKind).
+        Correction and completion are assessed in one model call through the existing start/stream/result
+        lifecycle. No chat message, Bandee participation or answer generation is created. The result is
+        caller-only and invalidated by membership, visibility/history boundary or room snapshot changes.
+        Never evaluate partial transcripts or automatically repeat an incomplete or uncertain review.
+      responses:
+        '200':
+          description: Previously accepted identical request
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/RequestStatus'
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/RequestStatus'
+        '400':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '401':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '403':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '404':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '409':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '429':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '503':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './chat-v1.yaml#/components/schemas/CreateInputAnalysis'
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Obtain the session-bound token from the existing auth CSRF operation.
+      description: >-
+        Acquires the same per-user execution slot and enforces the same global, personal and guest limits as
+        chat. Idempotency keys share the chat request namespace; changed purpose, content, conversation or
+        language is a conflict. VOICE_REVIEW is the shared review mode for typed questions and speech
+        transcripts; its historical name is retained for compatibility. It requires nonblank content.
+        FIRST_TITLE forbids content and reads the first saved user message server-side. FIRST_TITLE is
+        accepted only when that message has no applied AI title and no successful or unresolved title task. A
+        deliberate retry must be explicit and use a new idempotency key after a confirmed failed attempt; no
+        automatic paid replay is allowed. Acceptance itself never invokes the provider. Use the existing
+        request stream and start operations to execute; auxiliary streams emit lifecycle events but no raw
+        model-output deltas. The validated result is available separately only after confirmed completion. No
+        chat messages are created by an analysis task.
+      security:
+        - browserSession: []
+    parameters:
+      - name: X-Bandee-Trace-ID
+        in: header
+        required: false
+        description: Opaque owned trace correlation; never authorization.
+        schema:
+          type: string
+          format: uuid
+      - name: X-Bandee-Parent-Span
+        in: header
+        required: false
+        description: Calling span correlation; never authorization.
+        schema:
+          type: string
+          format: uuid
+  /api/shared/conversations/{conversationId}/input-analyses/discard:
+    post:
+      operationId: discardSharedInputAnalysis
+      tags:
+        - SharedChat
+      summary: Resolve an uncertain analysis submission and stop its original task
+      description: >-
+        Atomically resolves the original clientRequestId and detaches only that auxiliary task. Never starts a
+        provider call or creates/deletes a chat turn. Existing reservation, if any, is charged conservatively
+        in full through the existing interruption rules. Unknown execution is not proof of zero cost.
+        Repeating the same original payload is idempotent; mismatched payload is 409. The discard query
+        parameter defaults to true: true erases auxiliary private input/output; false retains it for
+        inspection without making an incomplete result eligible for automatic submission. No automatic paid
+        retry occurs.
+      responses:
+        '200':
+          description: Previously accepted identical request
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/RequestStatus'
+        '202':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/RequestStatus'
+        '400':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '401':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '403':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '404':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '409':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '429':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+        '503':
+          description: Sanitized application problem
+          content:
+            application/json:
+              schema:
+                $ref: './chat-v1.yaml#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './chat-v1.yaml#/components/schemas/CreateInputAnalysis'
+      parameters:
+        - name: discard
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: true
+          description: False resolves a technical interruption while preserving auxiliary input and partial output.
+        - name: reconcileCost
+          in: query
+          required: false
+          description: >-
+            With discard=true, book the pending reservation as an estimate, release the user slot and
+            reconcile only the original execution in the background. Never dispatch again. False preserves
+            legacy final full-reservation charging. True with discard=false is invalid. Already measured
+            charges are preserved.
+          schema:
+            type: boolean
+            default: false
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-CSRF-TOKEN
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Obtain the session-bound token from the existing auth CSRF operation.
+      security:
+        - browserSession: []
+    parameters:
+      - name: X-Bandee-Trace-ID
+        in: header
+        required: false
+        description: Opaque owned trace correlation; never authorization.
+        schema:
+          type: string
+          format: uuid
+      - name: X-Bandee-Parent-Span
+        in: header
+        required: false
+        description: Calling span correlation; never authorization.
+        schema:
+          type: string
+          format: uuid
   /api/shared/conversations:
     get:
       tags:

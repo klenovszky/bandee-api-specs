@@ -4,6 +4,10 @@ info:
   description: REST API specification for the Bandee backend service.
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/shared/conversations/{conversationId}/input-analyses:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1input-analyses
+  /api/shared/conversations/{conversationId}/input-analyses/discard:
+    $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1input-analyses~1discard
   /api/admin/users/{userId}/seen/reset:
     $ref: ./admin-users.yaml#/paths/~1api~1admin~1users~1{userId}~1seen~1reset
   /api/people/preferences/{kind}:
