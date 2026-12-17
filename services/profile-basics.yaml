@@ -56,6 +56,10 @@ paths:
         Active caller only, including active guest accounts. CSRF required. Replaces gender and birth date atomically.
         Optional residence replaces the selected settlement and district; omit it to preserve the saved residence.
         Optional introduction replaces the public plain-text introduction (maximum 2000 Unicode code points);
+        Optional relationEdits stages caller-owned Partner/Pair selections or incoming request rejections.
+        All basics, introduction intake, relation edits, notifications and charges commit atomically or roll back.
+        Each target occurs once and carries its saved outgoing version; rejections also require reciprocalVersion.
+        The shared clientOperationId deduplicates the complete payload, including relation-only saves.
         omit it to preserve it, or send an empty string to clear it. Introduction-only edits have no cooldown.
         A changed nonempty introduction is submitted to the existing AI notes pipeline only while collection
         and profile processing are enabled. Replays and unchanged values do not submit it again.
@@ -215,5 +219,22 @@ components:
         birthDate: { type: string, format: date, nullable: true }
         residence: { $ref: '#/components/schemas/ProfileResidenceInput' }
         introduction: { type: string, maxLength: 2000, x-code-point-length: true, description: Omit to preserve; empty string clears. Independent of gender and birth-date cooldown. }
+        relationEdits:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ProfileRelationEdit' }
         version: { type: integer, format: int64, minimum: 0 }
         clientOperationId: { type: string, format: uuid }
+    ProfileRelationEdit:
+      type: object
+      additionalProperties: false
+      required: [targetId, version]
+      description: Only the authenticated caller's selections can change. Omitted booleans preserve selections. Incoming rejections preserve outgoing selections and require the observed reciprocal version. No other relation fields are writable here.
+      properties:
+        targetId: { type: string, format: uuid }
+        version: { type: integer, format: int64, minimum: 0 }
+        connection: { type: boolean }
+        partner: { type: boolean }
+        rejectConnection: { type: boolean }
+        rejectPartner: { type: boolean }
+        reciprocalVersion: { type: integer, format: int64, minimum: 0 }
