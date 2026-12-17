@@ -10,6 +10,9 @@ paths:
       description: Active authenticated own account only, including guests. No-store. Missing profile returns defaults without writing. Does not renew guest access or charge usage.
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Current own preferences; Cache-Control no-store
           content:
             application/json:

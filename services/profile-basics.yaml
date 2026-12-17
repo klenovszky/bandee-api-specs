@@ -15,6 +15,9 @@ paths:
         - { name: cityId, in: query, schema: { type: integer, format: int64, minimum: 1 } }
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Matching settlements or districts, GeoNames CC BY 4.0
           content:
             application/json:
@@ -45,6 +48,9 @@ paths:
       operationId: getOwnProfileBasics
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Active caller basics and private editing controls; Cache-Control no-store
           content:
             application/json:
@@ -100,6 +106,9 @@ paths:
         - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Public basics only; name and picture continue to use existing directory data. Cache-Control no-store.
           content:
             application/json:

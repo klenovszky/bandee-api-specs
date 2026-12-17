@@ -2,6 +2,8 @@ openapi: 3.0.3
 info:
   title: Bandee Backend API
   description: REST API specification for the Bandee backend service.
+  x-resource-cache-protocol:
+    $ref: ./resource-cache.yaml
   version: 0.0.1-SNAPSHOT
 paths:
   /api/shared/conversations/{conversationId}/input-analyses:
@@ -185,7 +187,10 @@ paths:
         principal.
       responses:
         '200':
-          description: Authentication availability and current user
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
+          description: Authentication availability and current user; optional authenticated resource revisions for session-scoped memory reuse
           content:
             application/json:
               schema:

@@ -1,0 +1,40 @@
+openapi: 3.0.3
+info:
+  title: Bandee resource revision protocol
+  version: 1.0.0
+paths: {}
+components:
+  parameters:
+    ResourceScopes:
+      name: resource
+      in: query
+      required: false
+      style: form
+      explode: false
+      description: >-
+        At most 512 resource scopes registered by previously authorized cacheable reads.
+        Scopes never grant access. The server validates current visibility, ownership,
+        membership and history boundaries. Unavailable scopes have revision -1.
+        Supported global scopes are directory_public, directory_membership, policy and catalog. Account scopes
+        session, private, shared, wallet, navigation, directory, preferences, settings and
+        notifications require the caller UUID. Profile, relations and notes scopes require
+        a visible person UUID. Room, messages and members scopes require a current room
+        membership. Conversation and private_message scopes require ownership; shared_message
+        scopes require current membership and a visible history boundary.
+      schema:
+        type: array
+        maxItems: 512
+        items: {type: string, maxLength: 100}
+  headers:
+    ResourceRevisions:
+      description: >-
+        JSON object mapping resource scopes to opaque revision strings. Returned only for
+        registered synchronous read projections when X-Bandee-Resource-Cache is 1.
+        The projection and revisions use one repeatable-read transaction; bytes are released
+        only after commit. Cache-Control remains no-store. Revisions never authorize access.
+        Empty results are cacheable. Commands, CSRF, streams and status/recovery are excluded.
+        Foreign notes reads carry revisions but must not be reused across paid openings;
+        the first content read still finalizes the authorized opening. Earlier message pages depend on the messages
+        they contain and membership/history, so new later messages do not invalidate them.
+        The browser stores data in memory only, scoped to the current account and session.
+      schema: {type: string}

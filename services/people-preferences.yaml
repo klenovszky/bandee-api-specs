@@ -21,6 +21,9 @@ paths:
           $ref: '#/components/schemas/PeoplePreferenceKind'
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Authoritative own result
           content:
             application/json:
@@ -143,6 +146,9 @@ paths:
           default: 0
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Authoritative own result
           content:
             application/json:

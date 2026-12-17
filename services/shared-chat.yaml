@@ -241,6 +241,9 @@ paths:
           browserSession: []
       responses:
         "200":
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: "Operation completed"
           content:
             application/json:
@@ -339,6 +342,9 @@ paths:
           browserSession: []
       responses:
         "200":
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: "Operation completed"
           content:
             application/json:
@@ -589,6 +595,9 @@ paths:
           browserSession: []
       responses:
         "200":
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: "Operation completed"
           content:
             application/json:
@@ -862,6 +871,9 @@ paths:
           browserSession: []
       responses:
         "200":
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: "Operation completed"
           content:
             application/json:
@@ -950,6 +962,9 @@ paths:
           browserSession: []
       responses:
         "200":
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: "Operation completed"
           content:
             application/json:

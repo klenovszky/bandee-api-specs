@@ -11,13 +11,14 @@ paths:
       - browserSession: []
       description: >-
         Session-authenticated account SSE feed, available throughout the signed-in application.
-        Events ready, notifications and relations carry an empty JSON object. No notification
+        Events notifications and relations carry an empty JSON object. Ready may additionally carry the resource revision map. No notification
         content or third-party identities are exposed. Notifications invalidates only the caller's
         list and unread count. Relations invalidates the caller's or optional watched target's
         relation capacity. Changes are delivered after commit, including cancellation, read,
         dismissal and preference changes. Refresh on ready to recover missed events after reconnect.
         The content-free visibility event invalidates cached people, profiles, chat identities, invitations and notifications after a personal block or unblock. Ready and visibility frames carry the viewer's monotonic visibility revision as their SSE id so initial connection and reconnect also invalidate stale identity projections. Heartbeat comments do not request data refreshes. Cache-Control no-store; buffering disabled.
       parameters:
+      - $ref: ./resource-cache.yaml#/components/parameters/ResourceScopes
       - name: targetId
         in: query
         description: Optional visible profile whose relation capacity is being viewed. An unavailable target is ignored so account notifications remain available.
@@ -28,7 +29,14 @@ paths:
         schema: {type: string, format: uuid}
       responses:
         '200':
-          description: Content-free live account invalidations.
+          description: >-
+            Content-free live account invalidations. The ready frame additionally contains
+            a resources object mapping the requested scopes to their current durable revisions.
+            The resources frame sends an updated map after committed changes. Reconnect and
+            database listener recovery always send a complete ready snapshot, including denied
+            scopes with revision -1. Revision changes and content reads must be reconciled;
+            Last-Event-ID alone is not a replay guarantee. Heartbeats may check authoritative
+            time-based access expiry, but unchanged revisions do not request content reads.
           content:
             text/event-stream:
               schema: {type: string}

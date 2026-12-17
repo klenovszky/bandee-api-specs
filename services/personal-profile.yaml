@@ -28,6 +28,9 @@ paths:
       operationId: getOwnPersonalProfile
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Own profile and learning controls; Cache-Control no-store
           content:
             application/json:
@@ -40,7 +43,10 @@ paths:
         - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '200':
-          description: Published information only; never includes learning rules; Cache-Control no-store
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
+          description: Published information only; never includes learning rules; Cache-Control no-store. Revisions support live invalidation; the first read must still finalize a paid opening.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PersonalProfile' }

@@ -25,6 +25,9 @@ paths:
       summary: List only owned conversations, newest activity first
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Success
           content:
             application/json:
@@ -183,6 +186,9 @@ paths:
       summary: Read an owned conversation
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Success
           content:
             application/json:
@@ -390,6 +396,9 @@ paths:
       summary: Read an owned page; messages within a page are sequence-ascending
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Success
           content:
             application/json:
@@ -1383,6 +1392,9 @@ paths:
       summary: Read own monthly or guest-lifetime budget snapshot
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Success
           content:
             application/json:

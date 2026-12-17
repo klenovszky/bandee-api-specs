@@ -24,12 +24,22 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 }
         - in: query
           name: size
-          schema: { type: integer, enum: [10, 25, 50], default: 25 }
+          schema: { type: integer, enum: [1, 10, 25, 50], default: 25 }
         - in: query
           name: sort
           schema: { type: string, enum: [nameAsc, nameDesc], default: nameAsc }
+        - in: query
+          name: excludeIds
+          description: Explicit identities to omit before counting and paging, including existing conversation participants. Size 1 supports a minimal availability probe.
+          schema:
+            type: array
+            maxItems: 128
+            items: {type: string, format: uuid}
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: A page of minimal profiles; total uses the same visibility and search rules
           content:
             application/json:

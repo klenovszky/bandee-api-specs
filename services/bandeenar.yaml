@@ -17,6 +17,9 @@ paths:
       parameters: []
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Success; Cache-Control no-store
           content:
             application/json:
@@ -95,6 +98,9 @@ paths:
           default: 30
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Success; Cache-Control no-store
           content:
             application/json:
@@ -128,6 +134,9 @@ paths:
       parameters: []
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Success; Cache-Control no-store
           content:
             application/json:
@@ -166,6 +175,9 @@ paths:
         schema: { type: string, format: uuid }
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Fee snapshot; Cache-Control no-store
           content:
             application/json:
@@ -192,6 +204,9 @@ paths:
       parameters: []
       responses:
         '200':
+          headers:
+            X-Bandee-Resource-Revisions:
+              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
           description: Success; Cache-Control no-store
           content:
             application/json:
