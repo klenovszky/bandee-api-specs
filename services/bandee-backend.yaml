@@ -76,6 +76,8 @@ paths:
     $ref: ./browser-failures.yaml#/paths/~1api~1diagnostics~1browser-failures
   /api/profile/basics:
     $ref: ./profile-basics.yaml#/paths/~1api~1profile~1basics
+  /api/profile/places:
+    $ref: ./profile-basics.yaml#/paths/~1api~1profile~1places
   /api/profile/activity:
     $ref: ./profile-basics.yaml#/paths/~1api~1profile~1activity
   /api/people/{userId}/profile-basics:

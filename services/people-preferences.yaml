@@ -342,6 +342,9 @@ components:
       - NAME
       - GENDER
       - BIRTH_DATE
+      - RESIDENCE_COUNTRY
+      - RESIDENCE_CITY
+      - RESIDENCE_DISTRICT
       - AGE
       - LAST_ACTIVITY
       - HAS_NOTES

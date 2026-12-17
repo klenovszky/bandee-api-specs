@@ -1,10 +1,29 @@
 openapi: 3.0.3
 info:
   title: Bandee Public Profile Basics
-  version: 1.2.0
+  version: 1.3.0
   description: Structured self-reported public basics, distinct from private account data and collected notes. Personal blocks are enforced for the authenticated viewer, including direct IDs, paging, counts and nested public identities. Retained private outgoing block records remain available for unblock.
 
 paths:
+  /api/profile/places:
+    get:
+      tags: [ProfileBasics]
+      operationId: searchProfilePlaces
+      description: Active authenticated caller, including guests. Searches the bundled GeoNames settlement catalog without external requests. With cityId, returns only that city's supported districts. No street addresses or coordinates. At least two query characters for cities; at most 20 cities or 100 districts. Cache-Control no-store.
+      parameters:
+        - { name: query, in: query, schema: { type: string, maxLength: 100, default: '' } }
+        - { name: cityId, in: query, schema: { type: integer, format: int64, minimum: 1 } }
+      responses:
+        '200':
+          description: Matching settlements or districts, GeoNames CC BY 4.0
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ProfilePlace' }
+        '400': { $ref: '#/components/responses/Failure' }
+        '401': { $ref: '#/components/responses/Failure' }
+        '403': { $ref: '#/components/responses/Failure' }
   /api/profile/activity:
     put:
       tags: [ProfileBasics]
@@ -34,7 +53,11 @@ paths:
       tags: [ProfileBasics]
       operationId: updateProfileBasics
       description: >-
-        Active caller only, including active guest accounts. CSRF required. Replaces both nullable fields atomically.
+        Active caller only, including active guest accounts. CSRF required. Replaces gender and birth date atomically.
+        Optional residence replaces the selected settlement and district; omit it to preserve the saved residence.
+        An empty residence object clears it. Residence-only edits are always allowed, do not initialize or consume
+        the gender/birth-date cooldown, and use the same version and operation receipt for atomic concurrency control.
+        Residence IDs must exist in the bundled catalog and the district must belong to the selected city.
         First nonempty save initializes without counting as an edit. First edit is immediate; after edit n,
         wait n times 24 hours before the next edit, shared by both fields. Clearing or filling a previously
         empty field counts as an edit after initialization. Identical values do not count. The configured
@@ -63,7 +86,7 @@ paths:
     get:
       tags: [ProfileBasics]
       operationId: getPublicProfileBasics
-      description: Active authenticated reader and active target required. Read never charges. During Bandeenar accounting, readers without profile access receive gender, birth date and notes availability for free avatar hints; last activity still requires profile access.
+      description: Active authenticated reader and active target required. Read never charges. During Bandeenar accounting, readers without profile access receive gender, birth date and notes availability for free avatar hints; residence and last activity require profile access. Opening the personal view returns residence under the existing profile access rules.
       parameters:
         - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -104,6 +127,30 @@ components:
         application/json:
           schema: { $ref: './chat-v1.yaml#/components/schemas/Problem' }
   schemas:
+    ProfilePlace:
+      type: object
+      additionalProperties: false
+      required: [id, name, countryCode]
+      properties:
+        id: { type: integer, format: int64, minimum: 1 }
+        name: { type: string }
+        countryCode: { type: string, pattern: '^[A-Z]{2}$' }
+        region: { type: string, description: Administrative region to distinguish equally named settlements. }
+        cityId: { type: integer, format: int64, description: Present only for a district; identifies its parent settlement. }
+    ProfileResidence:
+      type: object
+      additionalProperties: false
+      required: [city]
+      properties:
+        city: { $ref: '#/components/schemas/ProfilePlace' }
+        district: { $ref: '#/components/schemas/ProfilePlace' }
+    ProfileResidenceInput:
+      type: object
+      additionalProperties: false
+      description: Both IDs null or absent clears residence. A district requires a city. Names are resolved by the server, never accepted from the client.
+      properties:
+        cityId: { type: integer, format: int64, minimum: 1, nullable: true }
+        districtId: { type: integer, format: int64, minimum: 1, nullable: true }
     OpenProfileBasics:
       type: object
       additionalProperties: false
@@ -123,6 +170,7 @@ components:
           description: True only when profile processing and collection are enabled and published information is nonempty. Missing means unavailable. Content-free availability hint; does not open or charge a notes period or grant content access.
         gender: { $ref: '#/components/schemas/ProfileGender' }
         birthDate: { type: string, format: date }
+        residence: { $ref: '#/components/schemas/ProfileResidence' }
         lastActiveAt:
           type: string
           format: date-time
@@ -159,5 +207,6 @@ components:
           pattern: '^(MALE|FEMALE|NEITHER)$'
           description: One of MALE, FEMALE or NEITHER; null clears the value.
         birthDate: { type: string, format: date, nullable: true }
+        residence: { $ref: '#/components/schemas/ProfileResidenceInput' }
         version: { type: integer, format: int64, minimum: 0 }
         clientOperationId: { type: string, format: uuid }
