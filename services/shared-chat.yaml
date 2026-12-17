@@ -90,18 +90,6 @@ paths:
           schema:
             type: string
           description: Obtain the session-bound token from the existing auth CSRF operation.
-      description: >-
-        Acquires the same per-user execution slot and enforces the same global, personal and guest limits as
-        chat. Idempotency keys share the chat request namespace; changed purpose, content, conversation or
-        language is a conflict. VOICE_REVIEW is the shared review mode for typed questions and speech
-        transcripts; its historical name is retained for compatibility. It requires nonblank content.
-        FIRST_TITLE forbids content and reads the first saved user message server-side. FIRST_TITLE is
-        accepted only when that message has no applied AI title and no successful or unresolved title task. A
-        deliberate retry must be explicit and use a new idempotency key after a confirmed failed attempt; no
-        automatic paid replay is allowed. Acceptance itself never invokes the provider. Use the existing
-        request stream and start operations to execute; auxiliary streams emit lifecycle events but no raw
-        model-output deltas. The validated result is available separately only after confirmed completion. No
-        chat messages are created by an analysis task.
       security:
         - browserSession: []
     parameters:
