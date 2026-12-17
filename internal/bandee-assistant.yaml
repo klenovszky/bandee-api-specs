@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
-  title: Bandee Partner API
-  description: REST API specification for the Bandee Partner service.
+  title: Bandee Date API
+  description: REST API specification for the Bandee Date service.
   version: 0.0.1-SNAPSHOT
 paths:
   /internal/ai/capabilities:
