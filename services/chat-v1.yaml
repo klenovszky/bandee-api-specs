@@ -15,7 +15,6 @@ tags:
   - name: ChatConversations
   - name: ChatRequests
   - name: ChatStreams
-  - name: AiBudget
 paths:
   /api/chat/conversations:
     get:
@@ -308,9 +307,7 @@ paths:
         - ChatConversations
       summary: Delete conversation content while preserving financial and execution evidence
       description: >-
-        Reject active or financially unresolved requests. An execution-unconfirmed UNKNOWN or CANCEL_REQUESTED
-        request no longer prevents deletion when its accounting and reservation are SETTLED, it has no user
-        slot, and both its generation deadline plus 30 seconds and dispatch lease have expired. Fence late
+        Reject active or financially unresolved requests. Fence late
         content writes before deleting. Preserve the final charge, request/dispatch records and unconfirmed
         execution evidence; elapsed time is not proof of provider completion.
       responses:
@@ -604,8 +601,7 @@ paths:
       summary: Resolve an uncertain analysis submission and stop its original task
       description: >-
         Atomically resolves the original clientRequestId and detaches only that auxiliary task. Never starts a
-        provider call or creates/deletes a chat turn. Existing reservation, if any, is charged conservatively
-        in full through the existing interruption rules. Unknown execution is not proof of zero cost.
+        provider call or creates/deletes a chat turn. Uncertain execution never permits automatic replay.
         Repeating the same original payload is idempotent; mismatched payload is 409. The discard query
         parameter defaults to true: true erases auxiliary private input/output; false retains it for
         inspection without making an incomplete result eligible for automatic submission. No automatic paid
@@ -679,17 +675,6 @@ paths:
             type: boolean
             default: true
           description: False resolves a technical interruption while preserving auxiliary input and partial output.
-        - name: reconcileCost
-          in: query
-          required: false
-          description: >-
-            With discard=true, book the pending reservation as an estimate, release the user slot and
-            reconcile only the original execution in the background. Never dispatch again. False preserves
-            legacy final full-reservation charging. True with discard=false is invalid. Already measured
-            charges are preserved.
-          schema:
-            type: boolean
-            default: false
         - name: conversationId
           in: path
           required: true
@@ -908,9 +893,7 @@ paths:
         create replays return the resolved status. Existing reserved usage is permanently charged in full; the
         user slot is released independently of background provider termination. Content is deleted by default;
         discard=false preserves the question and partial answer for technical recovery. For an analysis
-        parent, apply the same policy to every created child reservation and fence all descendant content
-        writes. Release only the unused plan envelope that has never transferred into a child reservation. Do
-        not create a second parent usage charge.
+        parent, fence all descendant content writes and avoid duplicate charges.
       responses:
         '200':
           description: Previously accepted identical request
@@ -980,17 +963,6 @@ paths:
             type: boolean
             default: true
           description: False resolves a technical interruption while preserving question and partial answer.
-        - name: reconcileCost
-          in: query
-          required: false
-          description: >-
-            With discard=true, book the pending reservation as an estimate, release the user slot and
-            reconcile only the original execution in the background. Never dispatch again. False preserves
-            legacy final full-reservation charging. True with discard=false is invalid. Already measured
-            charges are preserved.
-          schema:
-            type: boolean
-            default: false
         - name: conversationId
           in: path
           required: true
@@ -1253,7 +1225,7 @@ paths:
           description: Obtain the session-bound token from the existing auth CSRF operation.
       description: >-
         Returns 202 quickly after accepting the orchestration task; inspect SSE/status for preparation,
-        reservation or provider errors. Repeated start never redispatches. Before dispatch, lack of a live
+        capacity or provider errors. Repeated start never redispatches. Before dispatch, lack of a live
         stream terminates without a provider call. Restart never automatically replays a durable dispatch
         claim. Retired manual analysis requests cannot be started through this route and are rejected with
         RETRY_NOT_ALLOWED.
@@ -1279,14 +1251,10 @@ paths:
       operationId: cancelChatRequest
       tags:
         - ChatRequests
-      summary: Idempotently cancel, optionally discarding the turn and settling the full reservation
+      summary: Idempotently cancel, optionally discarding the turn
       description: >-
-        With discard=true and reconcileCost=false, remove the request turn content, permanently charge the
-        full existing reservation, and immediately release the user slot. Provider termination is tracked
-        separately in the background; discarded output must never reappear. Without discard, finalize
-        interrupted execution with the full existing reservation, preserve content and release the user slot
-        without waiting for provider completion. Discarded turn content is deleted while AI accounting
-        and physical execution evidence survives.
+        With discard=true remove the turn and fence late writes. Otherwise preserve partial content.
+        Release the user slot independently of provider termination and retain execution evidence.
       responses:
         '202':
           description: Success
@@ -1343,18 +1311,7 @@ paths:
           schema:
             type: boolean
             default: false
-          description: Explicit user Stop. Discard content and settle the full existing reservation.
-        - name: reconcileCost
-          in: query
-          required: false
-          description: >-
-            With discard=true, book the pending reservation as an estimate, release the user slot and
-            reconcile only the original execution in the background. Never dispatch again. False preserves
-            legacy final full-reservation charging. True with discard=false is invalid. Already measured
-            charges are preserved.
-          schema:
-            type: boolean
-            default: false
+          description: Explicit user Stop. Discard content.
         - name: requestId
           in: path
           required: true
@@ -1384,66 +1341,6 @@ paths:
         schema:
           type: string
           format: uuid
-  /api/ai/budget:
-    get:
-      operationId: getOwnAiBudget
-      tags:
-        - AiBudget
-      summary: Read own monthly or guest-lifetime budget snapshot
-      responses:
-        '200':
-          headers:
-            X-Bandee-Resource-Revisions:
-              $ref: ./resource-cache.yaml#/components/headers/ResourceRevisions
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OwnBudget'
-        '400':
-          description: Sanitized application problem
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Sanitized application problem
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Sanitized application problem
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '404':
-          description: Sanitized application problem
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Sanitized application problem
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Sanitized application problem
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Sanitized application problem
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-      security:
-        - browserSession: []
   /api/chat/conversations/{conversationId}/messages/{messageId}:
     delete:
       operationId: hideMessage
@@ -1518,17 +1415,6 @@ components:
         - CANCELLED
         - INTERRUPTED
         - UNKNOWN
-    AccountingState:
-      type: string
-      enum:
-        - NONE
-        - RESERVED
-        - SETTLED
-        - RELEASED
-        - UNCERTAIN
-        - MEASURING
-        - MEASURED
-        - COST_UNCERTAIN
     Problem:
       type: object
       additionalProperties: false
@@ -1566,7 +1452,6 @@ components:
             - BANDEENAR_FEATURE_UNAVAILABLE
             - BANDEENAR_ACCESS_REQUIRED
             - CLIENT_UPGRADE_REQUIRED
-            - BUDGET_UNAVAILABLE
             - AI_UNAVAILABLE
             - CONTEXT_TOO_LARGE
             - PROVIDER_FAILURE
@@ -1754,8 +1639,6 @@ components:
           format: uuid
         executionState:
           $ref: '#/components/schemas/ExecutionState'
-        accountingState:
-          $ref: '#/components/schemas/AccountingState'
         retryOf:
           type: string
           format: uuid
@@ -1771,42 +1654,6 @@ components:
           type: integer
           format: int64
           minimum: 0
-        reservedUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: Non-negative USD decimal; never binary floating point.
-        costReconciliation:
-          type: string
-          enum:
-            - NOT_REQUIRED
-            - PENDING
-            - ACTUAL
-            - ESTIMATED
-            - ADMIN_ADJUSTED
-          description: >-
-            PENDING keeps a booked estimate until verified original-execution evidence or the bounded
-            deadline. ESTIMATED means that deadline expired without proof; no automatic refund.
-        estimatedUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          description: Original amount booked by the reconciling Stop, retained for audit.
-        measuredUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          description: Verified provider cost, absent when no complete evidence exists.
-        chargedUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          description: Current ledger charge, including an estimate or audited adjustment.
-        actualUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: >-
-            Backward-compatible charged amount where available, including Stop estimates. Use chargedUsd for
-            all finalized charges including administrative settlements; not necessarily measured provider
-            cost.
         createdAt:
           type: string
           format: date-time
@@ -1820,7 +1667,6 @@ components:
         - id
         - clientRequestId
         - executionState
-        - accountingState
         - retryAllowed
         - executionConfirmedEnded
         - createdAt
@@ -1828,130 +1674,10 @@ components:
         Content-free status. Auxiliary requests have no chat message IDs, emit no raw provider-output deltas
         and do not allow retryOf. Their validated result is read separately. Conversation and message IDs may
         be absent after actual content deletion. Reading a request never triggers generation. Unknown
-        execution and uncertain accounting are separate concepts. responseLanguage is the immutable language
+        execution prevents blind retries. responseLanguage is the immutable language
         accepted for this request, including after restart or content deletion.
-    OwnBudget:
-      type: object
-      additionalProperties: false
-      properties:
-        bandeenarMode:
-          type: boolean
-          description: When true, this deprecated endpoint provides technical AI availability only. USD limits and availableUsd are inapplicable to admission; use the Bandeenar wallet. Historical spentUsd remains provider usage. canGenerate never checks a USD or Bandeenar financial balance.
-        hasEstimatedCharges:
-          type: boolean
-          default: false
-          description: >-
-            The displayed budget includes a pending or deadline-finalized Stop estimate in this period (the
-            shared budget for its owner, the entire lifetime for a guest).
-        pendingCostReconciliation:
-          type: boolean
-          default: false
-          description: >-
-            An original stopped execution is still awaiting bounded cost reconciliation; this alone does not
-            block new requests.
-        budgetScope:
-          type: string
-          enum:
-            - MONTHLY
-            - GUEST_LIFETIME
-          default: MONTHLY
-          description: Guest lifetime amounts never reset on a calendar month boundary.
-        periodStart:
-          type: string
-          format: date-time
-        periodEnd:
-          type: string
-          format: date-time
-        currency:
-          type: string
-          enum:
-            - USD
-        owner:
-          type: boolean
-        personalLimitUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: Non-negative USD decimal; never binary floating point.
-        spentUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: Non-negative USD decimal; never binary floating point.
-        reservedUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: Non-negative USD decimal; never binary floating point.
-        unresolvedPriorUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: Non-negative USD decimal; never binary floating point.
-        availableUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: Non-negative USD decimal; never binary floating point.
-        canGenerate:
-          type: boolean
-        blockReason:
-          type: string
-          enum:
-            - NONE
-            - ZERO_PERSONAL_BUDGET
-            - PERSONAL_LIMIT
-            - GLOBAL_LIMIT
-            - AI_DISABLED
-            - UNRESOLVED_EXECUTION
-            - CONFIGURATION_REQUIRED
-            - GUEST_DISABLED
-            - GUEST_POOL_LIMIT
-        globalLimitUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: Non-negative USD decimal; never binary floating point.
-        globalSpentUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: Non-negative USD decimal; never binary floating point.
-        globalReservedUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: Non-negative USD decimal; never binary floating point.
-        globalBufferUsd:
-          type: string
-          pattern: ^[0-9]+\.[0-9]{9}$
-          example: '20.000000000'
-          description: Non-negative USD decimal; never binary floating point.
-      required:
-        - periodStart
-        - periodEnd
-        - currency
-        - owner
-        - spentUsd
-        - reservedUsd
-        - unresolvedPriorUsd
-        - availableUsd
-        - canGenerate
-        - blockReason
-      description: >-
-        Only own usage. For the registered owner, availableUsd is global availability and global* fields are
-        present. For other registered users global* fields are absent, availableUsd is personal availability
-        and canGenerate also checks the undisclosed global cap. For GUEST_LIFETIME, owner is always false,
-        periodStart is guest creation, periodEnd is the current inactivity deadline (renewable by accepted
-        activity, not a budget reset date), personalLimitUsd is the
-        lifetime allowance and spentUsd/reservedUsd cover the entire guest lifetime. unresolvedPriorUsd is
-        zero because all guest reservations are already counted in reservedUsd across months. availableUsd is
-        remaining lifetime allowance; canGenerate additionally checks undisclosed global and monthly
-        guest-pool capacity and guest policy. Neither shared pool amounts nor other users' usage is exposed.
-        All amounts use nine-decimal USD strings. A balance snapshot is not a reservation or a guarantee that
-        another call fits.
     CreateRequest:
-      description: Create a normal turn or one paid AI opening question in a new empty owned private conversation. Opening requests use the same budget, slot, stream and cancellation lifecycle, create no user message, and publish only a validated unique question. No automatic retry.
+      description: Create a normal turn or one paid AI opening question in a new empty owned private conversation. Opening requests use the same wallet, slot, stream and cancellation lifecycle, create no user message, and publish only a validated unique question. No automatic retry.
       oneOf:
         - $ref: '#/components/schemas/CreateNewTurn'
         - $ref: '#/components/schemas/RetryTurn'
@@ -2105,7 +1831,7 @@ components:
           description: Must be true. Content, retryOf and inputAnalysisId are forbidden. Accepted at most once per empty private conversation; replay with the same idempotency key is safe. Opening question hashes remain account-owned to prevent exact repeats across new conversations.
     ResponseComparisonVariant:
       type: string
-      description: Owner-only response comparison override; never changes saved account preferences. Only private normal turns support it. Each answer has its own request, budget, cancellation and stream. Other users receive 403 when supplying a comparison override.
+      description: Owner-only response comparison override; never changes saved account preferences. Only private normal turns support it. Each answer has its own request, cancellation and stream. Other users receive 403 when supplying a comparison override.
       enum:
         - CONCISE_FACTUAL
         - CONCISE_FRIENDLY

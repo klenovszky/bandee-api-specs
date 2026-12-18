@@ -152,7 +152,7 @@ components:
       properties:
         category:
           type: string
-          enum: [CONFIGURATION, INPUT_BUILD, CAPABILITY_HTTP, TOKEN_HTTP, RESERVATION, DATABASE, SCHEDULING, TELEMETRY, FINALIZATION, PROVIDER_WAIT]
+          enum: [CONFIGURATION, INPUT_BUILD, CAPABILITY_HTTP, TOKEN_HTTP, DATABASE, SCHEDULING, TELEMETRY, FINALIZATION, PROVIDER_WAIT]
         exclusiveUs:
           type: integer
           format: int64

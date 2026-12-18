@@ -70,4 +70,4 @@ components:
       properties:
         jobId: { type: string, format: uuid }
         leaseToken: { type: string, format: uuid }
-        state: { type: string, enum: [EMPTY, CLAIMED, RUNNING, APPLIED, OFFERED, SUPERSEDED, WAITING_BUDGET, RECONCILING, FAILED] }
+        state: { type: string, enum: [EMPTY, CLAIMED, RUNNING, APPLIED, OFFERED, SUPERSEDED, RECONCILING, FAILED] }

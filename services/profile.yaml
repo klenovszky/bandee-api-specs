@@ -40,7 +40,7 @@ paths:
         Removes only the custom name override and its reserved name key. Restores the
         account base name (Google login name, initial email registration name, or guest
         default). Original names may be shared by multiple accounts, as at registration.
-        Does not change the picture, credentials, budgets or guest lifetime.
+        Does not change the picture, credentials, wallets or guest lifetime.
       parameters:
         - $ref: '#/components/parameters/Csrf'
       responses:
@@ -55,7 +55,7 @@ paths:
         Trims outer whitespace. Names contain 2 to 20 Unicode code points and no control
         characters. Case-insensitive duplicate names of other active accounts
         are rejected with PROFILE_NAME_TAKEN. Existing longer names are shortened to 20 code points during migration; custom name collisions receive a numeric suffix.
-        Updates neither identities, credentials nor budgets. Google login does not overwrite custom names.
+        Updates neither identities, credentials nor wallets. Google login does not overwrite custom names.
       parameters:
         - $ref: '#/components/parameters/Csrf'
       requestBody:

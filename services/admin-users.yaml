@@ -71,11 +71,7 @@ paths:
         All targets and the audit commit atomically, including selections spanning
         multiple list pages. There is no 50-account batch limit. An operation ID is bound to the
         actor and canonical targets/reason; identical replay returns the original result.
-        Active or uncertain work does not block deletion: dispatch/profile leases and
-        shared output are fenced, pending reservations become conservative global/guest-pool
-        charges, without inventing provider usage or execution-end evidence. Already
-        settled global/pool spending, other accounts, their mail and global creation
-        counters are preserved. Shared history survives with anonymized memberships.
+        Pending execution or unresolved historical charges prevent deletion. Shared history survives with anonymized memberships.
         A target linked to an unselected accounting account is rejected atomically.
       security: [{browserSession: []}]
       parameters:
@@ -171,8 +167,7 @@ components:
         confirmation: {type: boolean, enum: [true]}
     AdminUserDeletionResult:
       type: object
-      required: [operationId, deletedCount, conservativeChargeUsd]
+      required: [operationId, deletedCount]
       properties:
         operationId: {type: string, format: uuid}
         deletedCount: {type: integer, minimum: 1}
-        conservativeChargeUsd: {type: string, description: Conservative pending-reservation charge kept in the global/pool totals}

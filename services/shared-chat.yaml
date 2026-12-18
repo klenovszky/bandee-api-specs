@@ -115,8 +115,7 @@ paths:
       summary: Resolve an uncertain analysis submission and stop its original task
       description: >-
         Atomically resolves the original clientRequestId and detaches only that auxiliary task. Never starts a
-        provider call or creates/deletes a chat turn. Existing reservation, if any, is charged conservatively
-        in full through the existing interruption rules. Unknown execution is not proof of zero cost.
+        provider call or creates/deletes a chat turn. Uncertain execution never permits automatic replay.
         Repeating the same original payload is idempotent; mismatched payload is 409. The discard query
         parameter defaults to true: true erases auxiliary private input/output; false retains it for
         inspection without making an incomplete result eligible for automatic submission. No automatic paid
@@ -190,17 +189,6 @@ paths:
             type: boolean
             default: true
           description: False resolves a technical interruption while preserving auxiliary input and partial output.
-        - name: reconcileCost
-          in: query
-          required: false
-          description: >-
-            With discard=true, book the pending reservation as an estimate, release the user slot and
-            reconcile only the original execution in the background. Never dispatch again. False preserves
-            legacy final full-reservation charging. True with discard=false is invalid. Already measured
-            charges are preserved.
-          schema:
-            type: boolean
-            default: false
         - name: conversationId
           in: path
           required: true
@@ -1849,7 +1837,7 @@ components:
           maxLength: 16000
         askBandee:
           type: "boolean"
-          description: "Explicit AI request, rejected with 403 FORBIDDEN when the room excludes Bandee. A reply to a visible, complete ASSISTANT message always requests Bandee even when false, subject to the same AI permissions, budget and active-generation limits."
+          description: "Explicit AI request, rejected with 403 FORBIDDEN when the room excludes Bandee. A reply to a visible, complete ASSISTANT message always requests Bandee even when false, subject to the same AI permissions, Bandeenar and active-generation limits."
           default: false
         replyTo:
           type: "string"

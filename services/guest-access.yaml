@@ -151,7 +151,7 @@ components:
           $ref: '#/components/schemas/CurrentUser'
     CurrentUser:
       type: object
-      required: [id, displayName, kind]
+      required: [id, displayName, kind, owner, aiEnabled]
       description: >-
         Registered users have a verified email and no guest lifecycle object.
         Guests have kind GUEST, a guest lifecycle object, no email and no Google
@@ -166,6 +166,8 @@ components:
           type: string
           format: email
           description: Present only for registered users. Never synthesized for guests.
+        owner: { type: boolean, description: Server-verified owner of this session }
+        aiEnabled: { type: boolean, description: Current functional access subject to revalidation on use }
         passwordLogin: { type: boolean, description: Current session uses a locally verified email credential }
         displayName: { type: string }
         originalDisplayName:
@@ -193,7 +195,7 @@ components:
         Public availability and safe policy values. Omission on older backends
         means guest access is unavailable. enabled controls new guest creation;
         disabling it alone does not revoke existing access or stop cleanup.
-        aiEnabled is only feature availability, not a budget or generation guarantee.
+        aiEnabled is only feature availability, not a generation guarantee.
       properties:
         remembered:
           type: boolean

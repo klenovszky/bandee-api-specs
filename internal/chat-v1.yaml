@@ -571,7 +571,6 @@ components:
             - STREAM_REQUIRED
             - RETRY_NOT_ALLOWED
             - RESOURCE_LIMIT
-            - BUDGET_UNAVAILABLE
             - AI_UNAVAILABLE
             - CONTEXT_TOO_LARGE
             - PROVIDER_FAILURE

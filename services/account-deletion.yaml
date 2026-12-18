@@ -6,8 +6,7 @@ info:
     Delete only the current registered Bandee account, never an external provider account.
     Owner deletion is forbidden until ownership is transferred. Google permission
     revocation is a separate manual action in this version. Re-registration creates
-    an empty content account without resetting the same identity's monthly budget,
-    manual limits or administrative restrictions. Finalized content-free cost details
+    an empty content account preserving wallet continuity and restrictions. Finalized cost details
     are retained for 90 days; unresolved financial/execution evidence is not erased.
 paths:
   /api/account-deletion/options:

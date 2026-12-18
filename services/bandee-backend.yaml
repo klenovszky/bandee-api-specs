@@ -290,8 +290,6 @@ paths:
     $ref: ./chat-v1.yaml#/paths/~1api~1chat~1requests~1{requestId}~1start
   /api/chat/requests/{requestId}/cancel:
     $ref: ./chat-v1.yaml#/paths/~1api~1chat~1requests~1{requestId}~1cancel
-  /api/ai/budget:
-    $ref: ./chat-v1.yaml#/paths/~1api~1ai~1budget
 components:
   securitySchemes:
     browserSession:
@@ -361,8 +359,6 @@ components:
       $ref: ./chat-v1.yaml#/components/schemas/ResponseLanguage
     ExecutionState:
       $ref: ./chat-v1.yaml#/components/schemas/ExecutionState
-    AccountingState:
-      $ref: ./chat-v1.yaml#/components/schemas/AccountingState
     Problem:
       $ref: ./chat-v1.yaml#/components/schemas/Problem
     Conversation:
@@ -371,8 +367,6 @@ components:
       $ref: ./chat-v1.yaml#/components/schemas/Message
     RequestStatus:
       $ref: ./chat-v1.yaml#/components/schemas/RequestStatus
-    OwnBudget:
-      $ref: ./chat-v1.yaml#/components/schemas/OwnBudget
     CreateRequest:
       $ref: ./chat-v1.yaml#/components/schemas/CreateRequest
     PublicStreamEvent:
