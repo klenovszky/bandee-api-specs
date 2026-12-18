@@ -3,27 +3,6 @@ info:
   title: Bandee owner user administration
   version: 1.1.0
 paths:
-  /api/admin/users/{userId}/activate:
-    post:
-      tags: [AdminUsers]
-      operationId: activateAdminGuest
-      description: Only the registered owner may renew an expired, enabled guest before retirement or cleanup. Starts the existing idle interval again without granting money, changing permissions or issuing browser credentials.
-      security: [{browserSession: []}]
-      parameters:
-        - {in: path, name: userId, required: true, schema: {type: string, format: uuid}}
-        - {in: header, name: X-CSRF-TOKEN, required: true, schema: {type: string}}
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/ActivateAdminGuest'}
-      responses:
-        '204': {description: Activated or identical operation replayed}
-        '400': {$ref: '#/components/responses/Problem'}
-        '401': {$ref: '#/components/responses/Problem'}
-        '403': {$ref: '#/components/responses/Problem'}
-        '404': {$ref: '#/components/responses/Problem'}
-        '409': {$ref: '#/components/responses/Problem'}
   /api/admin/users/{userId}/seen/reset:
     post:
       tags: [AdminUsers]
@@ -145,13 +124,6 @@ components:
         application/problem+json:
           schema: {$ref: './chat-v1.yaml#/components/schemas/Problem'}
   schemas:
-    ActivateAdminGuest:
-      type: object
-      additionalProperties: false
-      required: [clientOperationId, version]
-      properties:
-        clientOperationId: {type: string, format: uuid}
-        version: {type: string, pattern: '^[a-f0-9]{64}$'}
     ResetAdminUserSeen:
       type: object
       additionalProperties: false
@@ -160,7 +132,7 @@ components:
         clientOperationId: {type: string, format: uuid}
     AdminUserSummary:
       type: object
-      required: [id, displayName, kind, enabled, retired, expired, canActivate, owner, version]
+      required: [id, displayName, kind, enabled, retired, expired, owner, version]
       properties:
         id: {type: string, format: uuid}
         displayName: {type: string}
@@ -169,7 +141,6 @@ components:
         enabled: {type: boolean}
         retired: {type: boolean}
         expired: {type: boolean, description: Guest idle deadline has passed.}
-        canActivate: {type: boolean, description: Eligible for owner activation at list time.}
         owner: {type: boolean}
         version: {type: string, pattern: '^[a-f0-9]{64}$'}
     AdminUserPage:
