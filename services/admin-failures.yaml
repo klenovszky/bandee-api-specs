@@ -4,6 +4,21 @@ info:
   version: 1.0.0
 paths:
   /api/admin/failures:
+    delete:
+      tags: [AdminFailures]
+      operationId: deleteAdminFailures
+      description: >
+        Registered owner and CSRF required. After confirmation, permanently delete
+        all recorded application failure report entries in this environment
+        regardless of date, service or code. Exclude late arrivals that occurred before
+        the deletion from future reports. Preserve collector health and accounting.
+      security: [{browserSession: []}]
+      parameters:
+        - {in: header, name: X-CSRF-TOKEN, required: true, schema: {type: string}}
+      responses:
+        '204': {description: Application failure report cleared}
+        '401': {$ref: './admin-users.yaml#/components/responses/Problem'}
+        '403': {$ref: './admin-users.yaml#/components/responses/Problem'}
     get:
       tags: [AdminFailures]
       operationId: getAdminFailureReport
