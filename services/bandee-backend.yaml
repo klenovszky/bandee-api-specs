@@ -6,6 +6,8 @@ info:
     $ref: ./resource-cache.yaml
   version: 0.0.1-SNAPSHOT
 paths:
+  /api/admin/failures:
+    $ref: ./admin-failures.yaml#/paths/~1api~1admin~1failures
   /api/shared/conversations/{conversationId}/input-analyses:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1input-analyses
   /api/shared/conversations/{conversationId}/input-analyses/discard:

@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: Bandee application failure report
+  version: 1.0.0
+paths:
+  /api/admin/failures:
+    get:
+      tags: [AdminFailures]
+      operationId: getAdminFailureReport
+      description: >
+        Registered owner only. Counts recorded application failures, not unique requests.
+        Groups cover the selected occurrence window and service. The optional code
+        narrows only the most recent first event page. No raw log content.
+      security: [{browserSession: []}]
+      parameters:
+        - {in: query, name: hours, schema: {type: integer, minimum: 1, maximum: 336, default: 24}}
+        - {in: query, name: service, schema: {type: string, pattern: '^(browser|frontend|backend|assistant|worker)$'}}
+        - {in: query, name: code, schema: {type: string, pattern: '^[A-Z0-9_]{1,100}$'}}
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}}
+        - in: query
+          name: asOf
+          description: Reuse the returned upper bound for consistent paging and drill-down.
+          schema: {type: string, format: date-time}
+      responses:
+        '200':
+          description: Failure report and live collector health
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminFailureReport'}
+        '400': {$ref: './admin-users.yaml#/components/responses/Problem'}
+        '401': {$ref: './admin-users.yaml#/components/responses/Problem'}
+        '403': {$ref: './admin-users.yaml#/components/responses/Problem'}
+components:
+  securitySchemes:
+    browserSession: {type: apiKey, in: cookie, name: BANDEE_SESSION}
+  schemas:
+    AdminFailureReport:
+      type: object
+      required: [asOf, groups, events, pageSize, collectorCurrent, pending, lost]
+      properties:
+        asOf: {type: string, format: date-time}
+        groups: {type: array, items: {$ref: '#/components/schemas/AdminFailureGroup'}}
+        events: {type: array, items: {$ref: '#/components/schemas/AdminFailureEvent'}}
+        pageSize: {type: integer, minimum: 1}
+        collectorCurrent: {type: boolean}
+        pending: {type: integer, format: int64}
+        lost: {type: integer, format: int64}
+    AdminFailureGroup:
+      type: object
+      required: [code, count, lastOccurredAt]
+      properties:
+        code: {type: string}
+        count: {type: integer, format: int64}
+        lastOccurredAt: {type: string, format: date-time}
+    AdminFailureEvent:
+      type: object
+      required: [occurredAt, service, code]
+      properties:
+        occurredAt: {type: string, format: date-time}
+        receivedAt: {type: string, format: date-time}
+        service: {type: string}
+        code: {type: string}
+        severity: {type: string}
+        category: {type: string}
+        outcome: {type: string}
+        stage: {type: string}
+        operation: {type: string}
+        httpStatus: {type: integer, minimum: 100, maximum: 599}
