@@ -8,6 +8,8 @@ info:
 paths:
   /api/admin/failures:
     $ref: ./admin-failures.yaml#/paths/~1api~1admin~1failures
+  /api/admin/failures/measurement:
+    $ref: ./admin-failures.yaml#/paths/~1api~1admin~1failures~1measurement
   /api/shared/conversations/{conversationId}/input-analyses:
     $ref: ./shared-chat.yaml#/paths/~1api~1shared~1conversations~1{conversationId}~1input-analyses
   /api/shared/conversations/{conversationId}/input-analyses/discard:

@@ -11,6 +11,7 @@ paths:
       - browserSession: []
       description: >-
         Session-authenticated account SSE feed, available throughout the signed-in application.
+        The owner-only measurement event carries an empty JSON object and invalidates the shared admin failure measurement.
         Events notifications and relations carry an empty JSON object. Ready may additionally carry the resource revision map. No notification
         content or third-party identities are exposed. Notifications invalidates only the caller's
         list and unread count. Relations invalidates the caller's or optional watched target's

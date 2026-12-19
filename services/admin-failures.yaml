@@ -23,8 +23,12 @@ paths:
           schema: {type: string, format: date-time}
         - in: query
           name: since
-          description: Exclusive occurrence time lower bound for a new measurement, within the selected hours.
+          description: Exclusive occurrence time lower bound within the selected hours.
           schema: {type: string, format: date-time}
+        - in: query
+          name: currentMeasurement
+          description: Use the shared exclusive start within 14 days, or the last 24 hours before the first measurement. Overrides hours and since.
+          schema: {type: boolean, default: false}
       responses:
         '200':
           description: Failure report and live collector health
@@ -32,6 +36,18 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/AdminFailureReport'}
         '400': {$ref: './admin-users.yaml#/components/responses/Problem'}
+        '401': {$ref: './admin-users.yaml#/components/responses/Problem'}
+        '403': {$ref: './admin-users.yaml#/components/responses/Problem'}
+  /api/admin/failures/measurement:
+    post:
+      tags: [AdminFailures]
+      operationId: startAdminFailureMeasurement
+      description: Registered owner only. Set the shared measurement start to database time without deleting events.
+      security: [{browserSession: []}]
+      parameters:
+        - {in: header, name: X-CSRF-TOKEN, required: true, schema: {type: string}}
+      responses:
+        '204': {description: Measurement started}
         '401': {$ref: './admin-users.yaml#/components/responses/Problem'}
         '403': {$ref: './admin-users.yaml#/components/responses/Problem'}
 components:
@@ -43,6 +59,10 @@ components:
       required: [asOf, groups, events, pageSize, collectorCurrent, pending, lost]
       properties:
         asOf: {type: string, format: date-time}
+        measurementStartedAt:
+          type: string
+          format: date-time
+          description: Shared start in this environment, absent before the first measurement.
         groups: {type: array, items: {$ref: '#/components/schemas/AdminFailureGroup'}}
         events: {type: array, items: {$ref: '#/components/schemas/AdminFailureEvent'}}
         pageSize: {type: integer, minimum: 1}
