@@ -47,6 +47,10 @@ components:
         events: {type: array, items: {$ref: '#/components/schemas/AdminFailureEvent'}}
         pageSize: {type: integer, minimum: 1}
         collectorCurrent: {type: boolean}
+        collectorLastSuccessAt:
+          type: string
+          format: date-time
+          description: Latest successful collector check-in, absent when none is recorded.
         pending: {type: integer, format: int64}
         lost: {type: integer, format: int64}
     AdminFailureGroup:
