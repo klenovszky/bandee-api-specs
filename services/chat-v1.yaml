@@ -1782,6 +1782,9 @@ components:
           minimum: 0
         delta:
           type: string
+        reset:
+          type: boolean
+          description: Clear the partial assistant answer before applying this delta. Sent once when a confirmed output limit starts a replacement on the same user turn.
       required:
         - type
         - requestId
