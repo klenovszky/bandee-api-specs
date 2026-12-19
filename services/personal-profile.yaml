@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Bandee Personal Profile
-  version: 2.1.0
+  version: 2.2.0
   description: Published self-reported information, visible only to active authenticated accounts. Personal blocks are enforced for the authenticated viewer, including direct IDs, paging, counts and nested public identities. Retained private outgoing block records remain available for unblock.
 
 paths:
@@ -9,7 +9,7 @@ paths:
     get:
       tags: [PersonalProfile]
       operationId: getProfileProcessing
-      description: Owner only. Latest introduction and recent conversation note processing, failures first. No source text. Never cached.
+      description: Owner only. Latest introduction, recent conversation notes and current profile summary processing, failures first. No source text. Never cached.
       responses:
         '200':
           description: Current processing status
@@ -23,7 +23,7 @@ paths:
     post:
       tags: [PersonalProfile]
       operationId: retryProfileProcessing
-      description: Resume one confirmed failed attempt owned by this account. Stale or repeated requests cannot start another execution.
+      description: Resume one confirmed failed attempt owned by this account. Summary retries require the same current profile version. Stale or repeated requests cannot start another execution.
       parameters:
         - { $ref: '#/components/parameters/Csrf' }
         - { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -122,7 +122,7 @@ components:
       required: [jobId, source, state, createdAt, attempt, retryable]
       properties:
         jobId: { type: string, format: uuid }
-        source: { type: string, enum: [INTRODUCTION, MESSAGE] }
+        source: { type: string, enum: [INTRODUCTION, MESSAGE, SUMMARY] }
         state: { type: string, enum: [PENDING, RUNNING, APPLIED, UNCHANGED, FAILED, RECONCILING] }
         createdAt: { type: string, format: date-time }
         attempt: { type: integer, minimum: 0 }
