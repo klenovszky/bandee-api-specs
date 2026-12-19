@@ -90,6 +90,10 @@ paths:
     $ref: ./profile-basics.yaml#/paths/~1api~1profile~1activity
   /api/people/{userId}/profile-basics:
     $ref: ./profile-basics.yaml#/paths/~1api~1people~1{userId}~1profile-basics
+  /api/profile/personal/processing:
+    $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1processing
+  /api/profile/personal/processing/{jobId}/retry:
+    $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal~1processing~1{jobId}~1retry
   /api/profile/personal:
     $ref: ./personal-profile.yaml#/paths/~1api~1profile~1personal
   /api/people/{userId}/personal-profile:

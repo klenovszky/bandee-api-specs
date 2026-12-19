@@ -5,6 +5,34 @@ info:
   description: Published self-reported information, visible only to active authenticated accounts. Personal blocks are enforced for the authenticated viewer, including direct IDs, paging, counts and nested public identities. Retained private outgoing block records remain available for unblock.
 
 paths:
+  /api/profile/personal/processing:
+    get:
+      tags: [PersonalProfile]
+      operationId: getProfileProcessing
+      description: Owner only. Latest introduction and recent conversation note processing, failures first. No source text. Never cached.
+      responses:
+        '200':
+          description: Current processing status
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ProfileProcessing' }
+        '401': { description: Active session required }
+  /api/profile/personal/processing/{jobId}/retry:
+    post:
+      tags: [PersonalProfile]
+      operationId: retryProfileProcessing
+      description: Resume one confirmed failed attempt owned by this account. Stale or repeated requests cannot start another execution.
+      parameters:
+        - { $ref: '#/components/parameters/Csrf' }
+        - { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: attempt, in: query, required: true, schema: { type: integer, minimum: 0 } }
+      responses:
+        '204': { description: Queued }
+        '401': { description: Active session required }
+        '409': { description: Attempt no longer available }
+        '429': { description: Queue full }
   /api/people/{userId}/personal-profile/changes:
     get:
       tags: [PersonalProfileUpdates]
@@ -89,6 +117,16 @@ components:
   parameters:
     Csrf: { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
   schemas:
+    ProfileProcessing:
+      type: object
+      required: [jobId, source, state, createdAt, attempt, retryable]
+      properties:
+        jobId: { type: string, format: uuid }
+        source: { type: string, enum: [INTRODUCTION, MESSAGE] }
+        state: { type: string, enum: [PENDING, RUNNING, APPLIED, UNCHANGED, FAILED, RECONCILING] }
+        createdAt: { type: string, format: date-time }
+        attempt: { type: integer, minimum: 0 }
+        retryable: { type: boolean }
     PersonalProfileRevision:
       type: object
       additionalProperties: false
