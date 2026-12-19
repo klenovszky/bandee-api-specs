@@ -1,5 +1,5 @@
 openapi: 3.0.3
-info: { title: Browser failure ingestion, version: 1.0.0 }
+info: { title: Browser failure ingestion, version: 1.1.0 }
 paths:
   /api/diagnostics/browser-failures:
     post:
@@ -55,6 +55,16 @@ components:
         release: { type: string, maxLength: 100, pattern: '^[a-zA-Z0-9._:-]{1,100}$' }
         requestId: { type: string, format: uuid, description: Untrusted observation only; never proof of ownership }
         httpStatus: { type: integer, minimum: 100, maximum: 599 }
+        readTarget: { type: string, enum: [SESSION, PROFILE_PROCESSING, OWN_PROFILE, PUBLIC_PROFILE] }
+        readResult: { type: string, enum: [HTTP_RESPONSE, NO_RESPONSE, TIMEOUT, ABORTED, CLIENT_ERROR] }
+        firstRequestId: { type: string, format: uuid, description: Untrusted first attempt ID when a second attempt was sent. }
+        elapsedMs: { type: integer, minimum: 0, maximum: 600000 }
+        pageAgeMs: { type: integer, minimum: 0, maximum: 86400000 }
+        pageVisible: { type: boolean }
+        browserOnline: { type: boolean, description: Browser connectivity hint only. }
+        navigationType: { type: string, enum: [NAVIGATE, RELOAD, BACK_FORWARD, PRERENDER] }
+        lastPageEvent: { type: string, enum: [SHOW, RESTORE, HIDE, VISIBLE, HIDDEN, FOCUS, BLUR, ONLINE, OFFLINE, BEFORE_UNLOAD] }
+        pageEventAgeMs: { type: integer, minimum: 0, maximum: 600000 }
         exceptionChain:
           type: array
           maxItems: 6
